@@ -10,6 +10,8 @@
 #include <powsybl/iidm/DcNode.hpp>
 #include <powsybl/iidm/Network.hpp>
 
+#include <powsybl/iidm/util/ConnectDisconnectUtil.hpp>
+
 namespace powsybl {
 
 namespace iidm {
@@ -115,6 +117,14 @@ void DcConnectable::remove() {
     }
 
     network.remove(*this);
+}
+
+bool DcConnectable::connectDc() {
+    return ConnectDisconnectUtil::connectAllDcTerminals(getDcTerminals());
+}
+
+bool DcConnectable::disconnectDc() {
+    return ConnectDisconnectUtil::disconnectAllDcTerminals(getDcTerminals());
 }
 
 const DcTerminal& DcConnectable::getDcTerminal(unsigned long index) const {

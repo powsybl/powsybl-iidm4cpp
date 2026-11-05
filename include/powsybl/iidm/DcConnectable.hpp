@@ -52,6 +52,18 @@ public:
 
     virtual void remove();
 
+    /**
+     * Try to connect all the DcTerminals of this DcConnectable
+     * return true if the connection succeeded, false otherwise (already fully connected)
+     */
+    virtual bool connectDc();
+
+    /**
+     * Try to disconnect all the DcTerminals of this DcConnectable
+     * return true if the disconnection succeeded, false otherwise (already fully disconnected)
+     */
+    virtual bool disconnectDc();
+
     virtual void unsetSolvedValues();
 
 protected:

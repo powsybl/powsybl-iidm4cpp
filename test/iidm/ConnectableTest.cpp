@@ -25,6 +25,9 @@
 #include <powsybl/iidm/TopologyKind.hpp>
 #include <powsybl/iidm/VoltageLevel.hpp>
 #include <powsybl/iidm/VoltageLevelAdder.hpp>
+#include <powsybl/iidm/VoltageSourceConverter.hpp>
+
+#include <powsybl/network/DcDetailedNetworkFactory.hpp>
 
 #include <powsybl/test/AssertionUtils.hpp>
 
@@ -352,6 +355,38 @@ BOOST_AUTO_TEST_CASE(oneTerminalConnectedTest) {
     BOOST_CHECK(!twt.getTerminal(ThreeSides::ONE).isConnected());
     BOOST_CHECK(twt.getTerminal(ThreeSides::TWO).isConnected());
     BOOST_CHECK(!twt.getTerminal(ThreeSides::THREE).isConnected());
+
+}
+
+void assertConverterConnectionStatus(bool expectedAcStatus, const AcDcConverter& converter) {
+    BOOST_CHECK_EQUAL(expectedAcStatus, converter.getTerminal1().isConnected());
+    //DC side unmodified
+    BOOST_CHECK(converter.getDcTerminal1().isConnected());
+    BOOST_CHECK(converter.getDcTerminal2().isConnected());
+}
+
+BOOST_AUTO_TEST_CASE(connectAndDisconnectAcDcConverterTest) {
+    Network n = powsybl::network::DcDetailedNetworkFactory::createVscAsymmetricalMonopole();
+    VoltageSourceConverter& vsc = n.getVoltageSourceConverter("VscFr");
+
+    //initially connected:
+    assertConverterConnectionStatus(true, vsc);
+
+    // Disconnect vsc, which should return true
+    BOOST_CHECK(vsc.disconnect());
+    assertConverterConnectionStatus(false, vsc);
+
+    // Disconnect vsc again, which should return false since already disconnected
+    BOOST_CHECK(!vsc.disconnect());
+    assertConverterConnectionStatus(false, vsc);
+
+    // Connect vsc, which should return true
+    BOOST_CHECK(vsc.connect());
+    assertConverterConnectionStatus(true, vsc);
+
+    // Connect vsc again, which should return false since already connected
+    BOOST_CHECK(!vsc.connect());
+    assertConverterConnectionStatus(true, vsc);
 
 }
 

@@ -22,6 +22,7 @@ set(UNIT_TEST_SOURCES
     ConvertTopologyTest.cpp
     CountryTest.cpp
     CurrentLimitsTest.cpp
+    DcConnectableTest.cpp
     DcGroundTest.cpp
     DcLineTest.cpp
     DcNodeTest.cpp

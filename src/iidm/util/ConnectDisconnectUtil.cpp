@@ -7,6 +7,7 @@
 
 #include <powsybl/iidm/util/ConnectDisconnectUtil.hpp>
 
+#include <powsybl/iidm/DcTerminal.hpp>
 #include <powsybl/iidm/Identifiable.hpp>
 #include <powsybl/iidm/Switch.hpp>
 #include <powsybl/iidm/Terminal.hpp>
@@ -123,6 +124,52 @@ bool disconnectAllTerminals(std::vector<std::reference_wrapper<Terminal>> termin
         sw.get().setOpen(true);
     }
     return isNowDisconnected;
+}
+
+bool connectAllDcTerminals(std::vector<std::reference_wrapper<DcTerminal>> dcTerminals) {
+    bool isAlreadyConnected = true;
+
+    //check connected states of dc terminals:
+    for (const auto& dcTerminal : dcTerminals) {
+        if(!dcTerminal.get().isConnected()) {// at least one is not already connected:
+            isAlreadyConnected = false;
+        }
+    }
+
+    if(isAlreadyConnected) { //already fully connected
+        return false;
+    }
+
+    //Connect all given terminals
+    for (auto& dcTerminal : dcTerminals) {
+        if(!dcTerminal.get().isConnected()) {
+            dcTerminal.get().setConnected(true);
+        }
+    }
+    return true;
+}
+
+bool disconnectAllDcTerminals(std::vector<std::reference_wrapper<DcTerminal>> dcTerminals) {
+    bool isAlreadyDisconnected = true;
+
+    //check connected states of dc terminals:
+    for (const auto& dcTerminal : dcTerminals) {
+        if(dcTerminal.get().isConnected()) { //at least one is connected :
+            isAlreadyDisconnected = false;
+        }
+    }
+
+    if(isAlreadyDisconnected) { //already fully disconnected
+        return false;
+    }
+
+    //Disconnect all connected dc terminals
+    for (auto& dcTerminal : dcTerminals) {
+        if(dcTerminal.get().isConnected()) {
+            dcTerminal.get().setConnected(false);
+        }
+    }
+    return true;
 }
 
 

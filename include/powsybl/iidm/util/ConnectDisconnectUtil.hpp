@@ -17,6 +17,7 @@ namespace powsybl {
 
 namespace iidm {
 
+class DcTerminal;
 class Identifiable;
 class Switch;
 class Terminal;
@@ -40,6 +41,22 @@ bool connectAllTerminals(std::vector<std::reference_wrapper<Terminal>> terminals
      * @return true if all the given terminals have been disconnected, false if at least one terminal cannot be disconnected, or if they are all already disconnected.
      */
 bool disconnectAllTerminals(std::vector<std::reference_wrapper<Terminal>> terminals, const stdcxx::Predicate<Switch>& isTypeSwitchOpenable);
+
+/**
+ * Try to connect all the given DcTerminals.
+ * 
+ * @param dcTerminals The list of all the DcTeminals to connect.
+ * @return true if all the given terminals have been connected, false if they are all already connected
+ */
+bool connectAllDcTerminals(std::vector<std::reference_wrapper<DcTerminal>> dcTerminals);
+
+/**
+ * Try to disconnect all the given DcTerminals.
+ * 
+ * @param dcTerminals The list of all the DcTeminals to disconnect.
+ * @return true if all the given terminals have been disconnected, false if they are all already disconnected
+ */
+bool disconnectAllDcTerminals(std::vector<std::reference_wrapper<DcTerminal>> dcTerminals);
 
 }  // namespace ConnectDisconnectUtil
 
