@@ -124,6 +124,18 @@ public:
      */
     bool withAllExtensions() const;
 
+    /**
+     * Return true if only selected operational limits group are included in the serialization.
+     * Return false if all operational limits groups are included (this is the default).
+     */
+    bool isOnlySelectedOperationalLimitsGroups() const;
+
+    /**
+     * Set the behaviour to adopt regarding including only the selected or all the operational limits group.
+     * The default is set to 'false', that will include all the operational limits groups.
+     */
+    Options& setOnlySelectedOperationalLimitsGroups(bool onlySelectedOperationalLimitsGroups);
+
 
 protected:
     /**
@@ -142,6 +154,8 @@ protected:
 
     stdcxx::optional<std::set<std::string>> m_includedExtensions;
     stdcxx::optional<std::set<std::string>> m_excludedExtensions;
+
+    bool m_onlySelectedOperationalLimitsGroups = false;
 
 };
 

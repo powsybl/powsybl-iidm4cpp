@@ -10,11 +10,13 @@
 #include <boost/algorithm/string/join.hpp>
 
 #include <powsybl/PowsyblException.hpp>
+#include <powsybl/iidm/ActivePowerLimitsAdder.hpp>
 #include <powsybl/iidm/ApparentPowerLimitsAdder.hpp>
 #include <powsybl/iidm/BatteryAdder.hpp>
 #include <powsybl/iidm/BoundaryLine.hpp>
 #include <powsybl/iidm/BoundaryLineAdder.hpp>
 #include <powsybl/iidm/BoundaryLineGeneration.hpp>
+#include <powsybl/iidm/CurrentLimitsAdder.hpp>
 #include <powsybl/iidm/Generator.hpp>
 #include <powsybl/iidm/GeneratorAdder.hpp>
 #include <powsybl/iidm/HvdcLine.hpp>
@@ -580,6 +582,198 @@ BOOST_FIXTURE_TEST_CASE(checkNoExportOfLowLimits, test::ResourceFixture) {
     POWSYBL_ASSERT_REF_TRUE(importedLowLimitNetwork.getLine("NHV1_NHV2_1").getOperationalLimitsGroup1("low limits"));
     BOOST_CHECK(importedLowLimitNetwork.getLine("NHV1_NHV2_1").getOperationalLimitsGroup1("low limits").get().isEmpty());
 }
+
+BOOST_FIXTURE_TEST_CASE(roundTripTestExportOnlyActiveGroups, test::ResourceFixture) {
+    Network n = powsybl::network::EurostagFactory::createWithMultipleSelectedFixedCurrentLimits();
+    TwoWindingsTransformer& twt = n.getTwoWindingsTransformer("NGEN_NHV1");
+    twt.newOperationalLimitsGroup2("activated_2_1").newApparentPowerLimits().setPermanentLimit(150.0).add();
+    twt.newOperationalLimitsGroup2("not_activated");
+    twt.addSelectedOperationalLimitsGroups(TwoSides::TWO, {"activated_2_1"});
+    n.getLine("NHV1_NHV2_1").deselectOperationalLimitsGroups(TwoSides::ONE, {"activated_1_1"});
+
+    const std::string& filename = "eurostag-tutorial-only-active-groups.xml";
+    const auto& writer = [&filename](const Network& n, std::ostream& stream) {
+        converter::ExportOptions options;
+        options.setVersion(IidmXmlVersion::CURRENT_IIDM_XML_VERSION().toString(".")).setOnlySelectedOperationalLimitsGroups(true);
+        Network::writeXml(filename, stream, n, options);
+    };
+    const auto& reader = [&filename](const std::string& xmlBytes) {
+        std::istringstream stream(xmlBytes);
+        return Network::readXml(filename, stream);
+    };
+
+    //Export with some inactive groups, export only contains the active one
+    const auto& ref = test::converter::RoundTrip::getVersionedNetwork(filename, IidmXmlVersion::CURRENT_IIDM_XML_VERSION());
+    Network networkImported = test::converter::RoundTrip::run(n, writer, reader, test::converter::RoundTrip::compareXml, ref.c_str());
+
+    //Imported network, only contains selected ones:
+    auto& selectedLine1 = networkImported.getLine("NHV1_NHV2_1").getAllSelectedOperationalLimitsGroupIds(TwoSides::ONE);
+    std::list<std::string> expectedSelectedLine1 = {"DEFAULT", "activated_1_2"};
+    BOOST_CHECK_EQUAL(2, selectedLine1.size());
+    BOOST_CHECK_EQUAL_COLLECTIONS(expectedSelectedLine1.begin(), expectedSelectedLine1.end(), selectedLine1.begin(), selectedLine1.end());
+    auto allLine1 = networkImported.getLine("NHV1_NHV2_1").getOperationalLimitsGroups1();
+    BOOST_CHECK_EQUAL(2, boost::size(allLine1));
+    for (const auto& olgLine : allLine1) {
+        BOOST_CHECK(std::find(selectedLine1.begin(), selectedLine1.end(), olgLine.getId()) != selectedLine1.end());
+    }
+
+    auto& selectedTwt2 = networkImported.getTwoWindingsTransformer("NGEN_NHV1").getAllSelectedOperationalLimitsGroupIds(TwoSides::TWO);
+    BOOST_CHECK_EQUAL(1, selectedTwt2.size());
+    BOOST_CHECK_EQUAL("activated_2_1", selectedTwt2.front());
+    auto allTwt2 = networkImported.getTwoWindingsTransformer("NGEN_NHV1").getOperationalLimitsGroups2();
+    BOOST_CHECK_EQUAL(1, boost::size(allTwt2));
+    BOOST_CHECK_EQUAL("activated_2_1", allTwt2.front().getId());
+}
+
+BOOST_FIXTURE_TEST_CASE(roundTripTestExportOnlyActiveGroupsThreeWindingsTransformer, test::ResourceFixture) {
+    Network n = powsybl::network::EurostagFactory::createWith3wTransformer();
+    n.setCaseDate(stdcxx::DateTime::parse("2013-01-15T18:45:00.000+01:00"));
+    ThreeWindingsTransformer& twt = n.getThreeWindingsTransformer("NGEN_V2_NHV1");
+    twt.getLeg1().newOperationalLimitsGroup("activated_1_1").newCurrentLimits()
+            .setPermanentLimit(100)
+            .beginTemporaryLimit()
+            .setName("40'")
+            .setAcceptableDuration(40 * 60)
+            .setValue(500)
+            .endTemporaryLimit()
+            .add();
+    twt.getLeg1().newOperationalLimitsGroup("not activated").newActivePowerLimits().setPermanentLimit(10).add();
+    twt.getLeg1().addSelectedOperationalLimitsGroups({"activated_1_1"});
+
+    twt.getLeg2().newOperationalLimitsGroup("activated_2_1").newApparentPowerLimits().setPermanentLimit(75).add();
+    twt.getLeg2().newOperationalLimitsGroup("activated_2_2").newApparentPowerLimits().setPermanentLimit(80).add();
+    twt.getLeg2().newOperationalLimitsGroup("not activated").newApparentPowerLimits().setPermanentLimit(100).add();
+    twt.getLeg2().newOperationalLimitsGroup("not activated 2").newApparentPowerLimits().setPermanentLimit(110).add();
+    twt.getLeg2().addSelectedOperationalLimitsGroups({"activated_2_1", "activated_2_2"});
+
+    twt.getLeg3().newOperationalLimitsGroup("activated_3_1").newActivePowerLimits()
+            .setPermanentLimit(150)
+            .beginTemporaryLimit()
+            .setName("30'")
+            .setAcceptableDuration(30 * 60)
+            .setValue(400)
+            .endTemporaryLimit()
+            .add();
+    twt.getLeg3().newOperationalLimitsGroup("not activated");
+    twt.getLeg3().newOperationalLimitsGroup("not activated 2");
+    twt.getLeg3().newOperationalLimitsGroup("not activated 3").newCurrentLimits().setPermanentLimit(500).add();
+    twt.getLeg3().addSelectedOperationalLimitsGroups({"activated_3_1"});
+
+    const std::string& filename = "eurostag-tutorial-only-active-groups-three-winding.xml";
+    const auto& writer = [&filename](const Network& n, std::ostream& stream) {
+        converter::ExportOptions options;
+        options.setVersion(IidmXmlVersion::CURRENT_IIDM_XML_VERSION().toString(".")).setOnlySelectedOperationalLimitsGroups(true);
+        Network::writeXml(filename, stream, n, options);
+    };
+    const auto& reader = [&filename](const std::string& xmlBytes) {
+        std::istringstream stream(xmlBytes);
+        return Network::readXml(filename, stream);
+    };
+
+    //Export with some inactive groups, export only contains the active one
+    const auto& ref = test::converter::RoundTrip::getVersionedNetwork(filename, IidmXmlVersion::CURRENT_IIDM_XML_VERSION());
+    Network networkImported = test::converter::RoundTrip::run(n, writer, reader, test::converter::RoundTrip::compareXml, ref.c_str());
+
+    //Imported network, only contains selected ones:
+    ThreeWindingsTransformer& twtImported = networkImported.getThreeWindingsTransformer("NGEN_V2_NHV1");
+    BOOST_CHECK_EQUAL(1, boost::size(twtImported.getLeg1().getOperationalLimitsGroups()));
+    POWSYBL_ASSERT_REF_TRUE(twtImported.getLeg1().getOperationalLimitsGroup("activated_1_1"));
+
+    BOOST_CHECK_EQUAL(2, boost::size(twtImported.getLeg2().getOperationalLimitsGroups()));
+    POWSYBL_ASSERT_REF_TRUE(twtImported.getLeg2().getOperationalLimitsGroup("activated_2_1"));
+    POWSYBL_ASSERT_REF_TRUE(twtImported.getLeg2().getOperationalLimitsGroup("activated_2_2"));
+
+    BOOST_CHECK_EQUAL(1, boost::size(twtImported.getLeg3().getOperationalLimitsGroups()));
+    POWSYBL_ASSERT_REF_TRUE(twtImported.getLeg3().getOperationalLimitsGroup("activated_3_1"));
+}
+
+BOOST_FIXTURE_TEST_CASE(roundTripTestExportOnlyActiveGroupsBoundaryLine, test::ResourceFixture) {
+    Network n = powsybl::network::EurostagFactory::createWithTieLinesAndAreas();
+    n.setCaseDate(stdcxx::DateTime::parse("2013-01-15T18:45:00.000+01:00"));
+
+    BoundaryLine& bl1 = n.getTieLine("NHV1_NHV2_1").getBoundaryLine1();
+    BoundaryLine& bl2 = n.getTieLine("NHV1_NHV2_1").getBoundaryLine2();
+
+    bl1.newOperationalLimitsGroup("activated_1_1").newCurrentLimits().setPermanentLimit(175).add();
+    bl1.newOperationalLimitsGroup("not activated").newApparentPowerLimits().setPermanentLimit(145).add();
+    bl1.addSelectedOperationalLimitsGroups({"activated_1_1"});
+
+    bl2.newOperationalLimitsGroup("activated_1_1").newApparentPowerLimits().setPermanentLimit(135).add();
+    bl2.newOperationalLimitsGroup("activated_1_2").newCurrentLimits().setPermanentLimit(500).add();
+    bl2.newOperationalLimitsGroup("not activated");
+    bl2.newOperationalLimitsGroup("not activated 2");
+    bl2.addSelectedOperationalLimitsGroups({"activated_1_1", "activated_1_2"});
+
+
+    const std::string& filename = "eurostag-tutorial-only-active-groups-boundary-line.xml";
+    const auto& writer = [&filename](const Network& n, std::ostream& stream) {
+        converter::ExportOptions options;
+        options.setVersion(IidmXmlVersion::CURRENT_IIDM_XML_VERSION().toString(".")).setOnlySelectedOperationalLimitsGroups(true);
+        Network::writeXml(filename, stream, n, options);
+    };
+    const auto& reader = [&filename](const std::string& xmlBytes) {
+        std::istringstream stream(xmlBytes);
+        return Network::readXml(filename, stream);
+    };
+
+    //Export with some inactive groups, export only contains the active one
+    const auto& ref = test::converter::RoundTrip::getVersionedNetwork(filename, IidmXmlVersion::CURRENT_IIDM_XML_VERSION());
+    Network networkImported = test::converter::RoundTrip::run(n, writer, reader, test::converter::RoundTrip::compareXml, ref.c_str());
+
+
+    TieLine& tlImported = networkImported.getTieLine("NHV1_NHV2_1");
+    BOOST_CHECK_EQUAL(1, boost::size(tlImported.getOperationalLimitsGroups1()));
+    POWSYBL_ASSERT_REF_TRUE(tlImported.getOperationalLimitsGroup1("activated_1_1"));
+    BOOST_CHECK_EQUAL(2, boost::size(tlImported.getOperationalLimitsGroups2()));
+    POWSYBL_ASSERT_REF_TRUE(tlImported.getOperationalLimitsGroup2("activated_1_1"));
+    POWSYBL_ASSERT_REF_TRUE(tlImported.getOperationalLimitsGroup2("activated_1_2"));
+
+}
+
+
+BOOST_FIXTURE_TEST_CASE(testImportOnlyActiveGroups, test::ResourceFixture) {
+
+    const auto& refXmlPath = test::converter::RoundTrip::getVersionedNetworkPath("eurostag-tutorial-multiple-selected-op-lim-group.xml",IidmXmlVersion::CURRENT_IIDM_XML_VERSION());
+    ImportOptions options;
+    options.setOnlySelectedOperationalLimitsGroups(true);
+
+    Network networkReadAllGroups = Network::readXml(refXmlPath);
+    Network networkReadOnlyActiveGroups = Network::readXml(refXmlPath, options);
+
+    //All selected group are imported
+    Line& line1 = networkReadOnlyActiveGroups.getLine("NHV1_NHV2_1");
+    Line& line2 = networkReadOnlyActiveGroups.getLine("NHV1_NHV2_2");
+
+    BOOST_CHECK_EQUAL(3, line1.getAllSelectedOperationalLimitsGroupIds1().size());
+    BOOST_CHECK_EQUAL(3, boost::size(line1.getOperationalLimitsGroups1()));
+    for (const auto& selectedGroupId : line1.getAllSelectedOperationalLimitsGroupIds1()) {
+        POWSYBL_ASSERT_REF_TRUE(line1.getOperationalLimitsGroup1(selectedGroupId));
+    }
+    BOOST_CHECK_EQUAL(2, line1.getAllSelectedOperationalLimitsGroupIds2().size());
+    BOOST_CHECK_EQUAL(2, boost::size(line1.getOperationalLimitsGroups2()));
+    for (const auto& selectedGroupId : line1.getAllSelectedOperationalLimitsGroupIds2()) {
+        POWSYBL_ASSERT_REF_TRUE(line1.getOperationalLimitsGroup2(selectedGroupId));
+    }
+
+    BOOST_CHECK_EQUAL(1, line2.getAllSelectedOperationalLimitsGroupIds1().size());
+    BOOST_CHECK_EQUAL(1, boost::size(line2.getOperationalLimitsGroups1()));
+    for (const auto& selectedGroupId : line2.getAllSelectedOperationalLimitsGroupIds1()) {
+        POWSYBL_ASSERT_REF_TRUE(line2.getOperationalLimitsGroup1(selectedGroupId));
+    }
+    BOOST_CHECK_EQUAL(3, line2.getAllSelectedOperationalLimitsGroupIds2().size());
+    BOOST_CHECK_EQUAL(3, boost::size(line2.getOperationalLimitsGroups2()));
+    for (const auto& selectedGroupId : line2.getAllSelectedOperationalLimitsGroupIds2()) {
+        POWSYBL_ASSERT_REF_TRUE(line2.getOperationalLimitsGroup2(selectedGroupId));
+    }
+
+    //not selected groups are ignored:
+    POWSYBL_ASSERT_REF_TRUE(networkReadAllGroups.getLine("NHV1_NHV2_1").getOperationalLimitsGroup1("not_activated"));
+    POWSYBL_ASSERT_REF_TRUE(networkReadAllGroups.getLine("NHV1_NHV2_2").getOperationalLimitsGroup2("not_activated"));
+    POWSYBL_ASSERT_REF_FALSE(line1.getOperationalLimitsGroup1("not_activated"));
+    POWSYBL_ASSERT_REF_FALSE(line2.getOperationalLimitsGroup2("not_activated"));
+
+}
+
 
 
 BOOST_AUTO_TEST_SUITE_END()

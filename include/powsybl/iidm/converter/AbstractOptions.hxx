@@ -163,6 +163,16 @@ bool AbstractOptions<Options>::withAllExtensions() const {
     return !m_includedExtensions && (!m_excludedExtensions || m_excludedExtensions->empty());
 }
 
+template<typename Options>
+bool AbstractOptions<Options>::isOnlySelectedOperationalLimitsGroups() const {
+    return m_onlySelectedOperationalLimitsGroups;
+}
+
+template<typename Options>
+Options& AbstractOptions<Options>::setOnlySelectedOperationalLimitsGroups(bool onlySelectedOperationalLimitsGroups) {
+    m_onlySelectedOperationalLimitsGroups = onlySelectedOperationalLimitsGroups;
+    return static_cast<Options&>(*this);
+}
 
 }  // namespace converter
 

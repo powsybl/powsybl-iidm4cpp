@@ -28,12 +28,14 @@ static const Parameter IMPORT_WITH_AUTOMATION_SYSTEMS_PARAMETER = Parameter(Impo
 static const Parameter IMPORT_MISSING_PERMANENT_LIMIT_PERCENTAGE_PARAMETER = Parameter(ImportOptions::MISSING_PERMANENT_LIMIT_PERCENTAGE, converter::Parameter::Type::DOUBLE, 
     "Percentage applied to lowest temporary limit to compute the permanent limit when missing (for IIDM < 1.12 only)", "100.0");
 static const Parameter IMPORT_MINIMAL_VALIDATION_LEVEL_PARAMETER = Parameter(ImportOptions::MINIMAL_VALIDATION_LEVEL, converter::Parameter::Type::STRING, "Minimal validation level accepted", "");
-
+static const Parameter IMPORT_ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS_PARAMETER = Parameter(ImportOptions::ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS, converter::Parameter::Type::BOOLEAN, 
+    "For each equipment, import only the selected operational limits groups if this is true", "false");
 
 ImportOptions::ImportOptions(const stdcxx::Properties& parameters) : 
     m_missingPermanentLimitPercentage(ConversionParameters::readDoubleParameter(parameters, IMPORT_MISSING_PERMANENT_LIMIT_PERCENTAGE_PARAMETER)) {
         setThrowExceptionIfExtensionNotFound(ConversionParameters::readBooleanParameter(parameters, IMPORT_THROW_EXCEPTION_IF_EXTENSION_NOT_FOUND_PARAMETER));
         setWithAutomationSystems(ConversionParameters::readBooleanParameter(parameters, IMPORT_WITH_AUTOMATION_SYSTEMS_PARAMETER));
+        setOnlySelectedOperationalLimitsGroups(ConversionParameters::readBooleanParameter(parameters, IMPORT_ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS_PARAMETER));
 
         checkAndAddExtensions(ConversionParameters::containsParameter(parameters, IMPORT_EXTENSIONS_INCLUDED_LIST_PARAMETER),
                               stdcxx::toSet(ConversionParameters::readStringListParameter(parameters, IMPORT_EXTENSIONS_INCLUDED_LIST_PARAMETER)),

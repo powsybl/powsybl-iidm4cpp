@@ -68,6 +68,10 @@ BOOST_AUTO_TEST_CASE(defaultConstructor) {
     options.setForceExportNetworkWithBetaFeatures(true);
     BOOST_CHECK(options.isForceExportNetworkWithBetaFeatures());
 
+    BOOST_CHECK(!options.isOnlySelectedOperationalLimitsGroups());
+    options.setOnlySelectedOperationalLimitsGroups(true);
+    BOOST_CHECK(options.isForceExportNetworkWithBetaFeatures());
+
 }
 
 BOOST_AUTO_TEST_CASE(constructor) {
@@ -90,6 +94,7 @@ BOOST_AUTO_TEST_CASE(constructor) {
     BOOST_CHECK(options.isWithAutomationSystems());
     BOOST_CHECK(options.isFlatten());
     BOOST_CHECK(!options.isForceExportNetworkWithBetaFeatures());
+    BOOST_CHECK(!options.isOnlySelectedOperationalLimitsGroups());
 }
 
 BOOST_AUTO_TEST_CASE(initFromProperties) {
@@ -107,6 +112,7 @@ BOOST_AUTO_TEST_CASE(initFromProperties) {
     properties.set(ExportOptions::BUS_BRANCH_VOLTAGE_LEVEL_INCOMPATIBILITY_BEHAVIOR, "KEEP_ORIGINAL_TOPOLOGY");
     properties.set(ExportOptions::FLATTEN, "true");
     properties.set(ExportOptions::FORCE_EXPORT_NETWORK_WITH_BETA_FEATURES, "true");
+    properties.set(ExportOptions::ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS, "true");
 
     ExportOptions options(properties);
 
@@ -124,6 +130,7 @@ BOOST_AUTO_TEST_CASE(initFromProperties) {
     BOOST_CHECK_EQUAL(ExportOptions::BusBranchVoltageLevelIncompatibilityBehavior::KEEP_ORIGINAL_TOPOLOGY, options.getBusBranchVoltageLevelIncompatibilityBehavior());
     BOOST_CHECK(options.isFlatten());
     BOOST_CHECK(options.isForceExportNetworkWithBetaFeatures());
+    BOOST_CHECK(options.isOnlySelectedOperationalLimitsGroups());
 }
 
 BOOST_AUTO_TEST_CASE(checkAllExtensions) {

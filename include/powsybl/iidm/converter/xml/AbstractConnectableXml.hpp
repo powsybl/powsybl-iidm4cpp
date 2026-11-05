@@ -91,14 +91,14 @@ protected:
 
     static void writeAllSelectedGroupIds(const std::list<std::string>& groupIds, NetworkXmlWriterContext& context, const stdcxx::optional<int>& index = stdcxx::optional<int>());
 
-    static void readSelectedGroupId(NetworkXmlReaderContext& context, const std::function<void(const std::string&)>& endTaskConsumer, const stdcxx::optional<int>& index = stdcxx::optional<int>());
+    static void readSelectedGroupId(NetworkXmlReaderContext& context, const std::string& connectableId, const std::function<void(const std::string&)>& endTaskConsumer, const stdcxx::optional<int>& index = stdcxx::optional<int>());
 
-    static void readAllSelectedGroupIds(NetworkXmlReaderContext& context, const std::function<void(const std::list<std::string>&)>& endTaskConsumer, const stdcxx::optional<int>& index = stdcxx::optional<int>());
+    static void readAllSelectedGroupIds(NetworkXmlReaderContext& context, const std::string& connectableId, const std::function<void(const std::list<std::string>&)>& endTaskConsumer, const stdcxx::optional<int>& index = stdcxx::optional<int>());
 
     static void writeLimits(NetworkXmlWriterContext& context, const char* rootName, const stdcxx::CReference<OperationalLimitsGroup>& selectedLimitsGroup, const stdcxx::const_range<OperationalLimitsGroup>& limitsGroups, const stdcxx::optional<int>& index = stdcxx::optional<int>());
 
-    static void readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const char* groupElementName, const std::function<stdcxx::Reference<OperationalLimitsGroup>(const std::string&)>& groupBuilder);
-    static void readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const char* groupElementName, FlowsLimitsHolder& holder);
+    static void readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const std::string& connectableId, const ThreeSides& side, const char* groupElementName, const std::function<stdcxx::Reference<OperationalLimitsGroup>(const std::string&)>& groupBuilder);
+    static void readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const std::string& connectableId, const ThreeSides& side, const char* groupElementName, FlowsLimitsHolder& holder);
 
 protected:
     AbstractConnectableXml() = default;

@@ -67,6 +67,7 @@ static const Parameter EXPORT_FLATTEN_PARAMETER(ExportOptions::FLATTEN, Paramete
 static const Parameter EXPORT_VOLTAGE_LEVELS_NODEBREAKER_PARAMETER(ExportOptions::VOLTAGE_LEVELS_NODE_BREAKER, Parameter::Type::STRING_LIST, "Apply Node/Breaker topology level at export for listed voltage levels", "");
 static const Parameter EXPORT_VOLTAGE_LEVELS_BUSBREAKER_PARAMETER(ExportOptions::VOLTAGE_LEVELS_BUS_BREAKER, Parameter::Type::STRING_LIST, "Apply Bus/Breaker topology level at export for listed voltage levels", "");
 static const Parameter EXPORT_VOLTAGE_LEVELS_BUSBRANCH_PARAMETER(ExportOptions::VOLTAGE_LEVELS_BUS_BRANCH, Parameter::Type::STRING_LIST, "Apply Bus/Branch topology level at export for listed voltage levels", "");
+static const Parameter EXPORT_ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS_PARAMETER(ExportOptions::ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS, Parameter::Type::BOOLEAN, "For each equipment, export only the selected operational limits groups if this is true", "false");
 static const Parameter EXPORT_FORCE_NETWORK_WITH_BETA_FEATURES_PARAMETER(ExportOptions::FORCE_EXPORT_NETWORK_WITH_BETA_FEATURES, Parameter::Type::BOOLEAN, "Force the export of a network containing elements in a beta state, skipping the serialization of beta elements when the serialization does not exist.", "false");
 
 
@@ -106,6 +107,7 @@ ExportOptions::ExportOptions(const stdcxx::Properties& parameters) :
     m_forceExportNetworkWithBetaFeatures(ConversionParameters::readBooleanParameter(parameters, EXPORT_FORCE_NETWORK_WITH_BETA_FEATURES_PARAMETER)) {
         setThrowExceptionIfExtensionNotFound(ConversionParameters::readBooleanParameter(parameters, EXPORT_THROW_EXCEPTION_IF_EXTENSION_NOT_FOUND_PARAMETER));
         setWithAutomationSystems(ConversionParameters::readBooleanParameter(parameters, EXPORT_WITH_AUTOMATION_SYSTEMS_PARAMETER));
+        setOnlySelectedOperationalLimitsGroups(ConversionParameters::readBooleanParameter(parameters, EXPORT_ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS_PARAMETER));
 
         bool someExtensionsDefined = checkAndAddExtensions(ConversionParameters::containsParameter(parameters, EXPORT_EXTENSIONS_INCLUDED_LIST_PARAMETER),
                                                            stdcxx::toSet(ConversionParameters::readStringListParameter(parameters, EXPORT_EXTENSIONS_INCLUDED_LIST_PARAMETER)),

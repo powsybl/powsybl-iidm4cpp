@@ -12,11 +12,16 @@
 #include <list>
 #include <memory>
 
+#include <powsybl/iidm/ThreeSides.hpp>
+
 #include <powsybl/iidm/converter/ImportOptions.hpp>
 #include <powsybl/iidm/converter/xml/ExtensionXmlSerializer.hpp>
 #include <powsybl/iidm/converter/xml/IidmXmlVersion.hpp>
 #include <powsybl/iidm/converter/xml/XmlReaderEndTask.hpp>
 #include <powsybl/stdcxx/range.hpp>
+
+#include <list>
+#include <map>
 
 namespace powsybl {
 
@@ -74,6 +79,10 @@ public:
 
     bool isIgnoredEquipment(const std::string& equipmentId) const;
 
+    void addSelectedGroupIds(const std::string& identifiableId, const ThreeSides& side, const std::list<std::string>& selectedGroupdIds);
+
+    bool isSelectedGroupId(const std::string& identifiableId, const ThreeSides& side, const std::string& groupId) const;
+
 private:
     powsybl::xml::XmlStreamReader& m_reader;
 
@@ -90,6 +99,8 @@ private:
     ValidationLevel m_networkValidationLevel;
 
     std::set<std::string> m_ignoredEquipments;
+
+    std::map<std::pair<std::string, ThreeSides>, std::list<std::string>> m_selectedOperationalLimitsGroupsByIdSide;
 };
 
 }  // namespace xml

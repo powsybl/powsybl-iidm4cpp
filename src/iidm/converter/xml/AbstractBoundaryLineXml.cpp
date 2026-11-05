@@ -74,12 +74,12 @@ BoundaryLine& AbstractBoundaryLineXml::readRootElementAttributes(BoundaryLineAdd
     readPQ(bl.getTerminal(), context.getReader());
 
     IidmXmlUtil::runInBetweenVersions(IidmXmlVersion::V1_12(), IidmXmlVersion::V1_15(), context.getVersion(), [&context, &bl](){
-        readSelectedGroupId(context, [&bl](const std::string& selectedId) {
+        readSelectedGroupId(context, bl.getId(), [&bl](const std::string& selectedId) {
             bl.setSelectedOperationalLimitsGroup(selectedId);
         });
     });
     IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_16(), context.getVersion(), [&context, &bl](){
-        readAllSelectedGroupIds(context, [&bl](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, bl.getId(), [&bl](const std::list<std::string>& selectedIds) {
             bl.addSelectedOperationalLimitsGroups(selectedIds);
         });
     });
@@ -92,7 +92,7 @@ void AbstractBoundaryLineXml::readSubElements(BoundaryLine& bl, NetworkXmlReader
         if (context.getReader().getLocalName() == LIMITS_GROUP) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &bl]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP, bl);
+                readLoadingLimitsGroup(context, bl.getId(), ThreeSides::UNDEFINED, LIMITS_GROUP, bl);
             });
         } else if (context.getReader().getLocalName() == ACTIVE_POWER_LIMITS) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), ACTIVE_POWER_LIMITS, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_5(), context);
@@ -171,7 +171,11 @@ void AbstractBoundaryLineXml::writeSubElements(const BoundaryLine& bl, const Vol
         IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_3(), context.getVersion(), [&context, &bl]() { ReactiveLimitsXml::getInstance().write(bl.getGeneration(), context); });
     }
 
-    writeLimits(context, getRootElementName(), bl.getSelectedOperationalLimitsGroup(), bl.getOperationalLimitsGroups());
+    if(context.getOptions().isOnlySelectedOperationalLimitsGroups()) {
+        writeLimits(context, getRootElementName(), bl.getSelectedOperationalLimitsGroup(), bl.getAllSelectedOperationalLimitsGroups());
+    } else {
+        writeLimits(context, getRootElementName(), bl.getSelectedOperationalLimitsGroup(), bl.getOperationalLimitsGroups());
+    }
 }
 
 }  // namespace xml

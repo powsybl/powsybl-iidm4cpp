@@ -28,7 +28,9 @@ public:
     static constexpr const char* const THROW_EXCEPTION_IF_EXTENSION_NOT_FOUND = "iidm.import.xml.throw-exception-if-extension-not-found";
     static constexpr const char* const WITH_AUTOMATION_SYSTEMS = "iidm.import.xml.with-automation-systems";
     static constexpr const char* const MISSING_PERMANENT_LIMIT_PERCENTAGE = "iidm.import.xml.missing-permanent-limit-percentage";
-    static constexpr const char* const MINIMAL_VALIDATION_LEVEL = "iidm.import.xml.minimal-validation-level";
+    static constexpr const char* const MINIMAL_VALIDATION_LEVEL = "iidm.import.xml.minimal-validation-level"; 
+    static constexpr const char* const ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS = "iidm.import.xml.only-selected-operational-limits-groups";
+
 
 public:
     ImportOptions() = default;

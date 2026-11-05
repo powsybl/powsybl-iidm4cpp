@@ -99,24 +99,24 @@ ThreeWindingsTransformer& ThreeWindingsTransformerXml::readRootElementAttributes
     readPQ(twt.getLeg3().getTerminal(), context.getReader(), 3);
 
     IidmXmlUtil::runInBetweenVersions(IidmXmlVersion::V1_12(), IidmXmlVersion::V1_15(), context.getVersion(), [&context, &twt](){
-        readSelectedGroupId(context, [&twt](const std::string& selectedId) {
+        readSelectedGroupId(context, twt.getId(), [&twt](const std::string& selectedId) {
             twt.getLeg1().setSelectedOperationalLimitsGroup(selectedId);
         }, 1);
-        readSelectedGroupId(context, [&twt](const std::string& selectedId) {
+        readSelectedGroupId(context, twt.getId(), [&twt](const std::string& selectedId) {
             twt.getLeg2().setSelectedOperationalLimitsGroup(selectedId);
         }, 2);
-        readSelectedGroupId(context, [&twt](const std::string& selectedId) {
+        readSelectedGroupId(context, twt.getId(), [&twt](const std::string& selectedId) {
             twt.getLeg3().setSelectedOperationalLimitsGroup(selectedId);
         }, 3);
     });
     IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_16(), context.getVersion(), [&context, &twt](){
-        readAllSelectedGroupIds(context, [&twt](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, twt.getId(), [&twt](const std::list<std::string>& selectedIds) {
             twt.getLeg1().addSelectedOperationalLimitsGroups(selectedIds);
         }, 1);
-        readAllSelectedGroupIds(context, [&twt](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, twt.getId(), [&twt](const std::list<std::string>& selectedIds) {
             twt.getLeg2().addSelectedOperationalLimitsGroups(selectedIds);
         }, 2);
-        readAllSelectedGroupIds(context, [&twt](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, twt.getId(), [&twt](const std::list<std::string>& selectedIds) {
             twt.getLeg3().addSelectedOperationalLimitsGroups(selectedIds);
         }, 3);
     });
@@ -129,7 +129,7 @@ void ThreeWindingsTransformerXml::readSubElements(ThreeWindingsTransformer& twt,
         if (context.getReader().getLocalName() == LIMITS_GROUP_1) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP_1, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &twt]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP_1, twt.getLeg1());
+                readLoadingLimitsGroup(context, twt.getId(), ThreeSides::ONE, LIMITS_GROUP_1, twt.getLeg1());
             });
         } else if (context.getReader().getLocalName() == ACTIVE_POWER_LIMITS_1) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), ACTIVE_POWER_LIMITS_1, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_5(), context);
@@ -146,7 +146,7 @@ void ThreeWindingsTransformerXml::readSubElements(ThreeWindingsTransformer& twt,
         } else if (context.getReader().getLocalName() == LIMITS_GROUP_2) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP_2, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &twt]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP_2, twt.getLeg2());
+                readLoadingLimitsGroup(context, twt.getId(), ThreeSides::TWO, LIMITS_GROUP_2, twt.getLeg2());
             });
         } else if (context.getReader().getLocalName() == ACTIVE_POWER_LIMITS_2) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), ACTIVE_POWER_LIMITS_2, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_5(), context);
@@ -163,7 +163,7 @@ void ThreeWindingsTransformerXml::readSubElements(ThreeWindingsTransformer& twt,
         } else if (context.getReader().getLocalName() == LIMITS_GROUP_3) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP_3, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &twt]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP_3, twt.getLeg3());
+                readLoadingLimitsGroup(context, twt.getId(), ThreeSides::THREE, LIMITS_GROUP_3, twt.getLeg3());
             });
         } else if (context.getReader().getLocalName() == ACTIVE_POWER_LIMITS_3) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), ACTIVE_POWER_LIMITS_3, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_5(), context);
@@ -273,8 +273,14 @@ void ThreeWindingsTransformerXml::writeSubElements(const ThreeWindingsTransforme
     });
 
     int legNumber = 1;
+    bool onlySelectedOperationalLimitsGroups = context.getOptions().isOnlySelectedOperationalLimitsGroups();
+
     for (const ThreeWindingsTransformer::Leg& leg : twt.getLegs()) {
-        writeLimits(context, getRootElementName(), leg.getSelectedOperationalLimitsGroup(), leg.getOperationalLimitsGroups(), legNumber);
+        if(onlySelectedOperationalLimitsGroups) {
+            writeLimits(context, getRootElementName(), leg.getSelectedOperationalLimitsGroup(), leg.getAllSelectedOperationalLimitsGroups(), legNumber);
+        } else {
+            writeLimits(context, getRootElementName(), leg.getSelectedOperationalLimitsGroup(), leg.getOperationalLimitsGroups(), legNumber);
+        }
         legNumber++;
     }
 }

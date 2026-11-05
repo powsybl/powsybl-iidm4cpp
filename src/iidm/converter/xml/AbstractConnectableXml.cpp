@@ -125,19 +125,34 @@ void AbstractConnectableXml::writeLimits(NetworkXmlWriterContext& context, const
 
 }
 
-void AbstractConnectableXml::readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const char* groupElementName, const std::function<stdcxx::Reference<OperationalLimitsGroup>(const std::string&)>& groupBuilder) {
+void AbstractConnectableXml::readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const std::string& connectableId, const ThreeSides& side, const char* groupElementName, const std::function<stdcxx::Reference<OperationalLimitsGroup>(const std::string&)>& groupBuilder) {
     const std::string& id = context.getReader().getAttributeValue(ID);
-    stdcxx::Reference<OperationalLimitsGroup> refLimitsGroup = groupBuilder(id);
-    if(!refLimitsGroup) {
-        throw PowsyblException(stdcxx::format("Could not retrieve OperationalLimitsGroup %1%", id));
-    }
-    readAllLoadingLimits(refLimitsGroup.get(), groupElementName, context);
 
+    if(!context.getOptions().isOnlySelectedOperationalLimitsGroups() || 
+        context.isSelectedGroupId(connectableId, side, id)) {
+
+        stdcxx::Reference<OperationalLimitsGroup> refLimitsGroup = groupBuilder(id);
+        if(!refLimitsGroup) {
+            throw PowsyblException(stdcxx::format("Could not retrieve OperationalLimitsGroup %1%", id));
+        }
+        readAllLoadingLimits(refLimitsGroup.get(), groupElementName, context);
+    } else {
+        // skip non selected limits group
+        context.getReader().readUntilEndElement(groupElementName, []() {});
+    }
 }
-void AbstractConnectableXml::readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const char* groupElementName, FlowsLimitsHolder& holder) {
+void AbstractConnectableXml::readLoadingLimitsGroup(const NetworkXmlReaderContext& context, const std::string& connectableId, const ThreeSides& side, const char* groupElementName, FlowsLimitsHolder& holder) {
     const std::string& id = context.getReader().getAttributeValue(ID);
-    OperationalLimitsGroup& limitsGroup = holder.newOperationalLimitsGroup(id);
-    readAllLoadingLimits(limitsGroup, groupElementName, context);
+
+    if(!context.getOptions().isOnlySelectedOperationalLimitsGroups() || 
+        context.isSelectedGroupId(connectableId, side, id)) {
+
+        OperationalLimitsGroup& limitsGroup = holder.newOperationalLimitsGroup(id);
+        readAllLoadingLimits(limitsGroup, groupElementName, context);
+    } else {
+        // skip non selected limits group
+        context.getReader().readUntilEndElement(groupElementName, []() {});
+    }
 }
 
 void AbstractConnectableXml::writeLoadingLimitsGroups(const stdcxx::const_range<OperationalLimitsGroup>& limitsGroups, NetworkXmlWriterContext& context, const stdcxx::optional<int>& index) {
@@ -257,10 +272,15 @@ void AbstractConnectableXml::writeAllSelectedGroupIds(const std::list<std::strin
     }
 }
 
-void AbstractConnectableXml::readSelectedGroupId(NetworkXmlReaderContext& context, const std::function<void(const std::string&)>& endTaskConsumer, const stdcxx::optional<int>& index) {
+void AbstractConnectableXml::readSelectedGroupId(NetworkXmlReaderContext& context, const std::string& connectableId, const std::function<void(const std::string&)>& endTaskConsumer, const stdcxx::optional<int>& index) {
 
     std::string selectedGroupId = context.getReader().getOptionalAttributeValue(toString(SELECTED_GROUP_ID, index), "");
     if(!selectedGroupId.empty()) {
+
+        if(context.getOptions().isOnlySelectedOperationalLimitsGroups()) {
+            context.addSelectedGroupIds(connectableId, index.has_value() ? ThreeSides(*index) : ThreeSides::UNDEFINED, {selectedGroupId});
+        }
+
         context.addEndTask(XmlReaderEndTask::Step::AFTER_EXTENSIONS, [selectedGroupId, endTaskConsumer](){
             endTaskConsumer(selectedGroupId);
         });
@@ -268,10 +288,15 @@ void AbstractConnectableXml::readSelectedGroupId(NetworkXmlReaderContext& contex
 
 }
 
-void AbstractConnectableXml::readAllSelectedGroupIds(NetworkXmlReaderContext& context, const std::function<void(const std::list<std::string>&)>& endTaskConsumer, const stdcxx::optional<int>& index) {
+void AbstractConnectableXml::readAllSelectedGroupIds(NetworkXmlReaderContext& context, const std::string& connectableId, const std::function<void(const std::list<std::string>&)>& endTaskConsumer, const stdcxx::optional<int>& index) {
     std::list<std::string> selectedGroupIdsList = context.getReader().getOptionalArrayAttributeValue(toString(SELECTED_GROUP_IDS, index), "");
 
     if(!selectedGroupIdsList.empty()) {
+
+        if(context.getOptions().isOnlySelectedOperationalLimitsGroups()) {
+            context.addSelectedGroupIds(connectableId, index.has_value() ? ThreeSides(*index) : ThreeSides::UNDEFINED, selectedGroupIdsList);
+        }
+
         context.addEndTask(XmlReaderEndTask::Step::AFTER_EXTENSIONS, [selectedGroupIdsList, endTaskConsumer](){
             endTaskConsumer(selectedGroupIdsList);
         });

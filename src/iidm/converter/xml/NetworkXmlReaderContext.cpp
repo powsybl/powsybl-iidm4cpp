@@ -104,6 +104,19 @@ bool NetworkXmlReaderContext::isIgnoredEquipment(const std::string& equipmentId)
     return m_ignoredEquipments.find(equipmentId)!=m_ignoredEquipments.cend();
 }
 
+void NetworkXmlReaderContext::addSelectedGroupIds(const std::string& identifiableId, const ThreeSides& side, const std::list<std::string>& selectedGroupdIds) {
+    m_selectedOperationalLimitsGroupsByIdSide.emplace(std::make_pair(identifiableId, side), selectedGroupdIds);
+}
+
+bool NetworkXmlReaderContext::isSelectedGroupId(const std::string& identifiableId, const ThreeSides& side, const std::string& groupId) const {
+    const auto& iteratorIdSideRslt = m_selectedOperationalLimitsGroupsByIdSide.find({identifiableId, side});
+    if(iteratorIdSideRslt!=m_selectedOperationalLimitsGroupsByIdSide.cend()) {
+        const auto& rslt = std::find(iteratorIdSideRslt->second.cbegin(), iteratorIdSideRslt->second.cend(), groupId);
+        return rslt!=iteratorIdSideRslt->second.cend();
+    }
+    return false;
+}
+
 }  // namespace xml
 
 }  // namespace converter

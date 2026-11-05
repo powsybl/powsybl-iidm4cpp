@@ -51,18 +51,18 @@ Line& LineXml::readRootElementAttributes(LineAdder& adder, Network& /*network*/,
     readPQ(line.getTerminal2(), context.getReader(), 2);
 
     IidmXmlUtil::runInBetweenVersions(IidmXmlVersion::V1_12(), IidmXmlVersion::V1_15(),  context.getVersion(), [&context, &line](){
-        readSelectedGroupId(context, [&line](const std::string& selectedId) {
+        readSelectedGroupId(context, line.getId(), [&line](const std::string& selectedId) {
             line.setSelectedOperationalLimitsGroup1(selectedId);
         }, 1);
-        readSelectedGroupId(context, [&line](const std::string& selectedId) {
+        readSelectedGroupId(context, line.getId(), [&line](const std::string& selectedId) {
             line.setSelectedOperationalLimitsGroup2(selectedId);
         }, 2);
     });
     IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_16(),  context.getVersion(), [&context, &line](){
-        readAllSelectedGroupIds(context, [&line](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, line.getId(), [&line](const std::list<std::string>& selectedIds) {
             line.addSelectedOperationalLimitsGroups1(selectedIds);
         }, 1);
-        readAllSelectedGroupIds(context, [&line](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, line.getId(), [&line](const std::list<std::string>& selectedIds) {
             line.addSelectedOperationalLimitsGroups2(selectedIds);
         }, 2);
     });
@@ -75,7 +75,7 @@ void LineXml::readSubElements(Line& line, NetworkXmlReaderContext& context) cons
         if (context.getReader().getLocalName() == LIMITS_GROUP_1) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP_1, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &line]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP_1, [&line](const std::string& id){
+                readLoadingLimitsGroup(context, line.getId(), ThreeSides::ONE, LIMITS_GROUP_1, [&line](const std::string& id){
                     return stdcxx::ref(line.newOperationalLimitsGroup1(id));
                 });
             });
@@ -90,7 +90,7 @@ void LineXml::readSubElements(Line& line, NetworkXmlReaderContext& context) cons
         } else if(context.getReader().getLocalName() == LIMITS_GROUP_2) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP_2, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &line]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP_2, [&line](const std::string& id){
+                readLoadingLimitsGroup(context, line.getId(), ThreeSides::TWO, LIMITS_GROUP_2, [&line](const std::string& id){
                     return stdcxx::ref(line.newOperationalLimitsGroup2(id));
                 });
             });
@@ -133,8 +133,13 @@ void LineXml::writeRootElementAttributes(const Line& line, const Network& /*netw
 
 void LineXml::writeSubElements(const Line& line, const Network& /*network*/, NetworkXmlWriterContext& context) const {
 
-    writeLimits(context, getRootElementName(), line.getSelectedOperationalLimitsGroup1(), line.getOperationalLimitsGroups1(), 1);
-    writeLimits(context, getRootElementName(), line.getSelectedOperationalLimitsGroup2(), line.getOperationalLimitsGroups2(), 2);
+    if(context.getOptions().isOnlySelectedOperationalLimitsGroups()) {
+        writeLimits(context, getRootElementName(), line.getSelectedOperationalLimitsGroup1(), line.getAllSelectedOperationalLimitsGroups1(), 1);
+        writeLimits(context, getRootElementName(), line.getSelectedOperationalLimitsGroup2(), line.getAllSelectedOperationalLimitsGroups2(), 2);
+    } else {
+        writeLimits(context, getRootElementName(), line.getSelectedOperationalLimitsGroup1(), line.getOperationalLimitsGroups1(), 1);
+        writeLimits(context, getRootElementName(), line.getSelectedOperationalLimitsGroup2(), line.getOperationalLimitsGroups2(), 2);
+    }
 
 }
 

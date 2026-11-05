@@ -43,6 +43,8 @@ public:
     static constexpr const char* const VOLTAGE_LEVELS_BUS_BREAKER = "iidm.export.xml.topology-level.voltage-levels.bus-breaker";
     static constexpr const char* const VOLTAGE_LEVELS_BUS_BRANCH = "iidm.export.xml.topology-level.voltage-levels.bus-branch";
 
+    static constexpr const char* const ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS = "iidm.export.xml.only-selected-operational-limits-groups";
+
     static constexpr const char* const FORCE_EXPORT_NETWORK_WITH_BETA_FEATURES = "iidm.export.xml.force-export-network-with-beta-features";
 
     enum class IidmVersionIncompatibilityBehavior : unsigned char {

@@ -73,6 +73,11 @@ BOOST_AUTO_TEST_CASE(constructor) {
     BOOST_CHECK(options.withExtension("test3"));
     BOOST_CHECK(options.withExtension("abc"));
 
+    
+    BOOST_CHECK(!options.isOnlySelectedOperationalLimitsGroups());
+    options.setOnlySelectedOperationalLimitsGroups(true);
+    BOOST_CHECK(options.isOnlySelectedOperationalLimitsGroups());
+
 }
 
 BOOST_AUTO_TEST_CASE(initFromProperties) {
@@ -82,6 +87,7 @@ BOOST_AUTO_TEST_CASE(initFromProperties) {
     properties.set(ImportOptions::WITH_AUTOMATION_SYSTEMS, "false");
     properties.set(ImportOptions::MISSING_PERMANENT_LIMIT_PERCENTAGE, "50.0");
     properties.set(ImportOptions::MINIMAL_VALIDATION_LEVEL, "STEADY_STATE_HYPOTHESIS");
+    properties.set(ImportOptions::ONLY_SELECTED_OPERATIONAL_LIMITS_GROUPS, "true");
 
     ImportOptions options(properties);
 
@@ -92,6 +98,7 @@ BOOST_AUTO_TEST_CASE(initFromProperties) {
     BOOST_CHECK_CLOSE(50.0, options.getMissingPermanentLimitPercentage(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK(options.getMinimalValidationLevel().has_value());
     BOOST_CHECK_EQUAL(options.getMinimalValidationLevel().get(), ValidationLevel::STEADY_STATE_HYPOTHESIS);
+    BOOST_CHECK(options.isOnlySelectedOperationalLimitsGroups());
 }
 
 BOOST_AUTO_TEST_CASE(checkAllExtensions) {

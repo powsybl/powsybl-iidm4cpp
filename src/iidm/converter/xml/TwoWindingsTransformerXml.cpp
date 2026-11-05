@@ -54,18 +54,18 @@ TwoWindingsTransformer& TwoWindingsTransformerXml::readRootElementAttributes(Two
     readPQ(twt.getTerminal2(), context.getReader(), 2);
 
     IidmXmlUtil::runInBetweenVersions(IidmXmlVersion::V1_12(), IidmXmlVersion::V1_15(), context.getVersion(), [&context, &twt](){
-        readSelectedGroupId(context, [&twt](const std::string& selectedId) {
+        readSelectedGroupId(context, twt.getId(), [&twt](const std::string& selectedId) {
             twt.setSelectedOperationalLimitsGroup1(selectedId);
         }, 1);
-        readSelectedGroupId(context, [&twt](const std::string& selectedId) {
+        readSelectedGroupId(context, twt.getId(), [&twt](const std::string& selectedId) {
             twt.setSelectedOperationalLimitsGroup2(selectedId);
         }, 2);
     });
     IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_16(), context.getVersion(), [&context, &twt](){
-        readAllSelectedGroupIds(context, [&twt](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, twt.getId(), [&twt](const std::list<std::string>& selectedIds) {
             twt.addSelectedOperationalLimitsGroups1(selectedIds);
         }, 1);
-        readAllSelectedGroupIds(context, [&twt](const std::list<std::string>& selectedIds) {
+        readAllSelectedGroupIds(context, twt.getId(), [&twt](const std::list<std::string>& selectedIds) {
             twt.addSelectedOperationalLimitsGroups2(selectedIds);
         }, 2);
     });
@@ -78,7 +78,7 @@ void TwoWindingsTransformerXml::readSubElements(TwoWindingsTransformer& twt, Net
         if (context.getReader().getLocalName() == LIMITS_GROUP_1) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP_1, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &twt]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP_1, [&twt](const std::string& id){
+                readLoadingLimitsGroup(context, twt.getId(), ThreeSides::ONE, LIMITS_GROUP_1, [&twt](const std::string& id){
                     return stdcxx::ref(twt.newOperationalLimitsGroup1(id));
                 });
             });
@@ -93,7 +93,7 @@ void TwoWindingsTransformerXml::readSubElements(TwoWindingsTransformer& twt, Net
         } else if(context.getReader().getLocalName() == LIMITS_GROUP_2) {
             IidmXmlUtil::assertMinimumVersion(getRootElementName(), LIMITS_GROUP_2, ErrorMessage::NOT_SUPPORTED, IidmXmlVersion::V1_12(), context);
             IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_12(), context.getVersion(), [&context, &twt]() {
-                readLoadingLimitsGroup(context, LIMITS_GROUP_2, [&twt](const std::string& id){
+                readLoadingLimitsGroup(context, twt.getId(), ThreeSides::TWO, LIMITS_GROUP_2, [&twt](const std::string& id){
                     return stdcxx::ref(twt.newOperationalLimitsGroup2(id));
                 });
             });
@@ -146,8 +146,16 @@ void TwoWindingsTransformerXml::writeSubElements(const TwoWindingsTransformer& t
     if (twt.hasPhaseTapChanger()) {
         writePhaseTapChanger(PHASE_TAP_CHANGER, twt.getPhaseTapChanger(), context);
     }
-    writeLimits(context, getRootElementName(), twt.getSelectedOperationalLimitsGroup1(), twt.getOperationalLimitsGroups1(), 1);
-    writeLimits(context, getRootElementName(), twt.getSelectedOperationalLimitsGroup2(), twt.getOperationalLimitsGroups2(), 2);
+
+    if(context.getOptions().isOnlySelectedOperationalLimitsGroups()) {
+        writeLimits(context, getRootElementName(), twt.getSelectedOperationalLimitsGroup1(), twt.getAllSelectedOperationalLimitsGroups1(), 1);
+        writeLimits(context, getRootElementName(), twt.getSelectedOperationalLimitsGroup2(), twt.getAllSelectedOperationalLimitsGroups2(), 2);
+    } else {
+        writeLimits(context, getRootElementName(), twt.getSelectedOperationalLimitsGroup1(), twt.getOperationalLimitsGroups1(), 1);
+        writeLimits(context, getRootElementName(), twt.getSelectedOperationalLimitsGroup2(), twt.getOperationalLimitsGroups2(), 2);
+    }
+
+
 }
 
 }  // namespace xml
