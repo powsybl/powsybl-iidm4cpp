@@ -41,6 +41,14 @@ public:
 
     bool addAlias(const Identifiable& obj, const std::string& alias);
 
+    /**
+     * To be called to change an Identifiable Id in the NetworkIndex and update containers (objectsById, and idByAlias).
+     * If the given id is already used for another object as id or alias, throw an exception.
+     * Also updates aliases associations with the new id.
+     * After this method the "old" id cannot be found in the network index nor is linked to any alias, and can be safely modified inside the Identifiable itself
+     */
+    bool rename(const Identifiable& identifiable, const std::string& id);
+
     template <typename T>
     T& checkAndAdd(std::unique_ptr<T>&& identifiable);
 

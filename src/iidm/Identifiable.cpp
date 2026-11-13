@@ -39,6 +39,13 @@ Identifiable::Identifiable(){
     checkNotEmpty(m_id, "Invalid id");
 }
 
+void Identifiable::setId(const std::string& id) {
+    if(id!=m_id && getNetwork().getIndex().rename(*this, id)) {
+        m_id = id;
+        //getNetwork().getListeners().notifyUpdate(this, "id", oldId, id); ??
+    }
+}
+
 void Identifiable::addAlias(const std::string& alias) {
     addAlias(alias, false);
 }

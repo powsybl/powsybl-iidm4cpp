@@ -32,6 +32,8 @@ public: // Validable
     std::string getMessageHeader() const override;
 
 public:
+    virtual void setId(const std::string& id);
+
     Identifiable(const Identifiable&) = delete;
 
     // NOLINTNEXTLINE(performance-noexcept-move-constructor): move constructor of stdcxx::Properties is not marked noexcept

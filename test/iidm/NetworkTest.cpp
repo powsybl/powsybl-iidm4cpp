@@ -156,6 +156,61 @@ BOOST_AUTO_TEST_CASE(constructor) {
     BOOST_TEST(stdcxx::areSame(cNetwork, cNetwork.getNetwork()));
 }
 
+
+BOOST_AUTO_TEST_CASE(renameIdentifiableTest) {
+
+    Network n("networkId", "");
+    n.addAlias("networkAlias1");
+    n.addAlias("networkAlias2");
+
+    Substation& substation = n.newSubstation()
+        .setId("S1")
+        .setName("S1_NAME")
+        .setCountry(Country::FR)
+        .setTso("TSO")
+        .add();
+
+    VoltageLevel& vl1 = substation.newVoltageLevel()
+        .setId("VL1")
+        .setName("VL1_NAME")
+        .setTopologyKind(TopologyKind::BUS_BREAKER)
+        .setNominalV(380.0)
+        .setLowVoltageLimit(340.0)
+        .setHighVoltageLimit(420.0)
+        .add();
+
+    vl1.addAlias("vlAlias");
+
+    POWSYBL_ASSERT_THROW(n.setId(""), PowsyblException, "Invalid id ''");
+    POWSYBL_ASSERT_THROW(n.setId("VL1"), PowsyblException, "Object 'VL1' already exists (powsybl::iidm::VoltageLevel)");
+    POWSYBL_ASSERT_THROW(n.setId("vlAlias"), PowsyblException, "Object 'vlAlias' already exists (powsybl::iidm::VoltageLevel)");
+
+    //reapply the same id : does nothing
+    n.setId("networkId");
+
+    //set new id :
+    n.setId("newId");
+    //Identifiable inner id updated:
+    BOOST_CHECK_EQUAL(n.getId(), "newId");
+
+    //Network Index updated:
+    //n cannot be found by its "old" id, but by its new one, or its aliases
+    POWSYBL_ASSERT_REF_FALSE(n.find("networkId"));
+    POWSYBL_ASSERT_REF_TRUE(n.find("newId"));
+    POWSYBL_ASSERT_REF_TRUE(n.find("networkAlias1"));
+    POWSYBL_ASSERT_REF_TRUE(n.find("networkAlias2"));
+    BOOST_TEST(stdcxx::areSame(n, n.find("newId").get()));
+    BOOST_TEST(stdcxx::areSame(n, n.find("networkAlias1").get()));
+    BOOST_TEST(stdcxx::areSame(n, n.find("networkAlias2").get()));
+    BOOST_TEST(stdcxx::areSame(n, n.getIdentifiable("newId")));
+    BOOST_TEST(stdcxx::areSame(n, n.getIdentifiable("networkAlias1")));
+
+    //References to the modified identifiable are not modified and still valid:
+    BOOST_TEST(stdcxx::areSame(n.find("VL1").get(), vl1));
+    BOOST_TEST(stdcxx::areSame(n, vl1.getNetwork()));
+
+}
+
 BOOST_AUTO_TEST_CASE(move) {
     Network n1("id", "test");
     Substation& s1 = n1.newSubstation()

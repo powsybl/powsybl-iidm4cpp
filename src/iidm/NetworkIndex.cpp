@@ -65,6 +65,47 @@ NetworkIndex::NetworkIndex(Network& network, NetworkIndex&& networkIndex) noexce
     }
 }
 
+bool NetworkIndex::rename(const Identifiable& identifiable, const std::string& id) {
+    std::string oldId = identifiable.getId();
+
+    //check new id validity and not already used (by an id or an alias):
+    checkId(id);
+    auto otherRef = find<Identifiable>(id);
+    if (static_cast<bool>(otherRef)) {
+        throw PowsyblException(stdcxx::format("Object '%1%' already exists (%2%)", id, stdcxx::demangle(otherRef.get())));
+    }
+
+    //replace "old" id associations in aliases
+    for (auto& idByAliasPair : m_idByAlias) {
+        if(idByAliasPair.second == oldId){
+            idByAliasPair.second = id;
+        }
+    }
+
+    //if not managed by NetworkIndex exit immediatly
+    if(!m_objectsById.count(oldId)) {
+        return true;
+    }
+    //else update container m_objectsById:
+
+    //add new entry in the map (with nullptr)
+    auto ptrIdentifiable = std::unique_ptr<Identifiable, Deleter>();
+    auto newIdIt = m_objectsById.emplace(std::make_pair(id, std::move(ptrIdentifiable)));
+
+    if(newIdIt.second == false) { //failed insertion
+        throw PowsyblException(stdcxx::format("Object '%1%' already exists (%2%)", id, stdcxx::demangle(otherRef.get())));
+        return false;
+    }
+
+    //swap unique_ptr locations in the index container
+    std::swap(m_objectsById[oldId], m_objectsById[id]);
+
+    //delete "old" id from map (now associated to an nullptr)
+    m_objectsById.erase(oldId);
+
+    return true;
+}
+
 bool NetworkIndex::addAlias(const Identifiable& obj, const std::string& alias) {
     auto objectIter = m_objectsById.find(alias);
     if (objectIter != m_objectsById.end()) {
