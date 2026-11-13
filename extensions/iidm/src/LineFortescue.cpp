@@ -19,11 +19,15 @@ namespace extensions {
 
 namespace iidm {
 
-LineFortescue::LineFortescue(Line& line, double rz, double xz, bool openPhaseA, bool openPhaseB, bool openPhaseC) :
+LineFortescue::LineFortescue(Line& line, double rz, double xz, double g1z, double b1z, double g2z, double b2z, bool openPhaseA, bool openPhaseB, bool openPhaseC) :
     Extension(line),
     m_rz(rz),
     m_xz(xz),
-    m_openPhaseA(openPhaseA),
+    m_g1z(g1z),
+    m_b1z(b1z),
+    m_g2z(g2z),
+    m_b2z(b2z),
+    m_openPhaseA(openPhaseA), 
     m_openPhaseB(openPhaseB),
     m_openPhaseC(openPhaseC) {
 }
@@ -57,6 +61,36 @@ LineFortescue& LineFortescue::setRz(double rz) {
 }
 LineFortescue& LineFortescue::setXz(double xz) {
     m_xz = xz;
+    return *this;
+}
+
+double LineFortescue::getG1z() const {
+    return m_g1z;
+}
+double LineFortescue::getB1z() const {
+    return m_b1z;
+}
+double LineFortescue::getG2z() const {
+    return m_g2z;
+}
+double LineFortescue::getB2z() const {
+    return m_b2z;
+}
+
+LineFortescue& LineFortescue::setG1z(double g1z) {
+    m_g1z = g1z;
+    return *this;
+}
+LineFortescue& LineFortescue::setB1z(double b1z) {
+    m_b1z = b1z;
+    return *this;
+}
+LineFortescue& LineFortescue::setG2z(double g2z) {
+    m_g2z = g2z;
+    return *this;
+}
+LineFortescue& LineFortescue::setB2z(double b2z) {
+    m_b2z = b2z;
     return *this;
 }
 

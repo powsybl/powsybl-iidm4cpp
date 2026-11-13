@@ -55,6 +55,11 @@ public:
     LineFortescueAdder& withRz(double rz);
     LineFortescueAdder& withXz(double xz);
 
+    LineFortescueAdder& withG1z(double g1z);
+    LineFortescueAdder& withB1z(double b1z);
+    LineFortescueAdder& withG2z(double g2z);
+    LineFortescueAdder& withB2z(double b2z);
+
     LineFortescueAdder& withOpenPhaseA(bool openPhaseA);
     LineFortescueAdder& withOpenPhaseB(bool openPhaseB);
     LineFortescueAdder& withOpenPhaseC(bool openPhaseC);
@@ -73,6 +78,11 @@ private:
 
     double m_rz = stdcxx::nan();
     double m_xz = stdcxx::nan();
+
+    double m_g1z = stdcxx::nan();
+    double m_b1z = stdcxx::nan();
+    double m_g2z = stdcxx::nan();
+    double m_b2z = stdcxx::nan();
 
     bool m_openPhaseA = false;
     bool m_openPhaseB = false;

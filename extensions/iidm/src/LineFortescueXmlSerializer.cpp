@@ -27,7 +27,13 @@ namespace extensions {
 namespace iidm {
 
 LineFortescueXmlSerializer::LineFortescueXmlSerializer() :
-    converter::xml::AbstractExtensionXmlSerializer("lineFortescue", "network", "lf", "http://www.powsybl.org/schema/iidm/ext/line_fortescue/1_0") {
+    AbstractVersionableExtensionXmlSerializer("lineFortescue", "network", "lf",
+        converter::xml::ExtensionXmlVersions({
+            {"http://www.powsybl.org/schema/iidm/ext/line_fortescue/1_0", "lf", "lineFortescue",
+            converter::xml::IidmXmlVersion::V1_0(), converter::xml::IidmXmlVersion::V1_17(), {1,0}},
+            {"http://www.powsybl.org/schema/iidm/ext/line_fortescue/1_1", "lf", "lineFortescue",
+            converter::xml::IidmXmlVersion::V1_17(), {1,1}}
+        })){
 }
 
 Extension& LineFortescueXmlSerializer::read(Extendable& extendable, converter::xml::NetworkXmlReaderContext& context) const {
@@ -38,6 +44,19 @@ Extension& LineFortescueXmlSerializer::read(Extendable& extendable, converter::x
     const xml::XmlStreamReader& reader = context.getReader();
     double rz = reader.getOptionalAttributeValue(FORTESCUE_RZ, stdcxx::nan());
     double xz = reader.getOptionalAttributeValue(FORTESCUE_XZ, stdcxx::nan());
+
+    double g1z = stdcxx::nan();
+    double b1z = stdcxx::nan();
+    double g2z = stdcxx::nan();
+    double b2z = stdcxx::nan();
+    const auto& extensionVersion = getExtensionVersionImported(context);
+    if (extensionVersion >= versionOf("1.1")) {
+        g1z = reader.getOptionalAttributeValue(FORTESCUE_G1Z, stdcxx::nan());
+        b1z = reader.getOptionalAttributeValue(FORTESCUE_B1Z, stdcxx::nan());
+        g2z = reader.getOptionalAttributeValue(FORTESCUE_G2Z, stdcxx::nan());
+        b2z = reader.getOptionalAttributeValue(FORTESCUE_B2Z, stdcxx::nan());
+    }
+
     bool openPhaseA = reader.getOptionalAttributeValue(OPEN_PHASE_A, false);
     bool openPhaseB = reader.getOptionalAttributeValue(OPEN_PHASE_B, false);
     bool openPhaseC = reader.getOptionalAttributeValue(OPEN_PHASE_C, false);
@@ -45,6 +64,10 @@ Extension& LineFortescueXmlSerializer::read(Extendable& extendable, converter::x
     extendable.newExtension<LineFortescueAdder>()
                 .withRz(rz)
                 .withXz(xz)
+                .withG1z(g1z)
+                .withB1z(b1z)
+                .withG2z(g2z)
+                .withB2z(b2z)
                 .withOpenPhaseA(openPhaseA)
                 .withOpenPhaseB(openPhaseB)
                 .withOpenPhaseC(openPhaseC)
@@ -58,6 +81,15 @@ void LineFortescueXmlSerializer::write(const Extension& extension, converter::xm
     xml::XmlStreamWriter& writer = context.getWriter();
     writer.writeOptionalAttribute(FORTESCUE_RZ,fortescueLine.getRz());
     writer.writeOptionalAttribute(FORTESCUE_XZ,fortescueLine.getXz());
+
+    const auto& extensionVersion = getExtensionVersionToExport(context);
+    if (extensionVersion >= versionOf("1.1")) {
+        context.getWriter().writeOptionalAttribute(FORTESCUE_G1Z, fortescueLine.getG1z());
+        context.getWriter().writeOptionalAttribute(FORTESCUE_B1Z, fortescueLine.getB1z());
+        context.getWriter().writeOptionalAttribute(FORTESCUE_G2Z, fortescueLine.getG2z());
+        context.getWriter().writeOptionalAttribute(FORTESCUE_B2Z, fortescueLine.getB2z());
+    }
+
     writer.writeOptionalAttribute(OPEN_PHASE_A, fortescueLine.isOpenPhaseA(), false);
     writer.writeOptionalAttribute(OPEN_PHASE_B, fortescueLine.isOpenPhaseB(), false);
     writer.writeOptionalAttribute(OPEN_PHASE_C, fortescueLine.isOpenPhaseC(), false);

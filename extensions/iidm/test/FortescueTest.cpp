@@ -63,6 +63,10 @@ Network createLineFortescueNetwork() {
     l.newExtension<LineFortescueAdder>()
                 .withRz(0.1)
                 .withXz(2.0)
+                .withG1z(3.0)
+                .withG2z(4.0)
+                .withB1z(5.0)
+                .withB2z(6.0)
                 .withOpenPhaseA(true)
                 .withOpenPhaseC(true)
                 .add();
@@ -158,14 +162,26 @@ BOOST_AUTO_TEST_CASE(FortescueConstructorTest) {
 
     BOOST_CHECK_CLOSE(0.1, fLine.getRz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(2.0, fLine.getXz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(3.0, fLine.getG1z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(4.0, fLine.getG2z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(5.0, fLine.getB1z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(6.0, fLine.getB2z(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK(fLine.isOpenPhaseA());
     BOOST_CHECK(!fLine.isOpenPhaseB());
     BOOST_CHECK(fLine.isOpenPhaseC());
     fLine.setRz(0.11);
     fLine.setXz(2.03);
+    fLine.setG1z(3.01);
+    fLine.setG2z(4.03);
+    fLine.setB1z(5.04);
+    fLine.setB2z(6.02);
     fLine.setOpenPhaseA(false);
     BOOST_CHECK_CLOSE(0.11, fLine.getRz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(2.03, fLine.getXz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(3.01, fLine.getG1z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(4.03, fLine.getG2z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(5.04, fLine.getB1z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(6.02, fLine.getB2z(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK(!fLine.isOpenPhaseA());
 
     BOOST_CHECK_CLOSE(0.1, fTwoWT.getRz(), std::numeric_limits<double>::epsilon());
@@ -260,10 +276,54 @@ BOOST_FIXTURE_TEST_CASE(LineFortescueXmlSerializerTest, test::ResourceFixture) {
 
     BOOST_CHECK_CLOSE(fLine.getRz(), fLine2.getRz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(fLine.getXz(), fLine2.getXz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(fLine.getB1z(), fLine2.getB1z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(fLine.getB2z(), fLine2.getB2z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(fLine.getG1z(), fLine2.getG1z(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(fLine.getG2z(), fLine2.getG2z(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK(fLine2.isOpenPhaseA());
     BOOST_CHECK(!fLine2.isOpenPhaseB());
     BOOST_CHECK(fLine2.isOpenPhaseC());
 }
+
+BOOST_FIXTURE_TEST_CASE(LineFortescueXmlSerializerV10Test, test::ResourceFixture) {
+    Network network = createLineFortescueNetwork();
+    network.setCaseDate(stdcxx::DateTime::parse("2016-12-07T11:18:52.881+01:00"));
+    LineFortescue& fLine = network.getLine("NHV1_NHV2_1").getExtension<LineFortescue>();
+
+    // const std::string& networkStr = ResourceFixture::getResource("/fortescue/lineFortescueRef_1.0.xml");
+
+    std::string filenameLegacy= "/fortescue/lineFortescueRef_1.0.xml";
+    const converter::xml::IidmXmlVersion& version = converter::xml::IidmXmlVersion::V1_15();
+
+    const auto& writer = [&version, &filenameLegacy, &fLine](const Network& n, std::ostream& stream) {
+        converter::ExportOptions options;
+        options.addExtensionVersion(fLine.getName(), "1.0");
+        options.setVersion(version.toString("."));
+        Network::writeXml(filenameLegacy, stream, n, options);
+    };
+    const auto& reader = [&filenameLegacy](const std::string& xmlBytes) {
+        std::istringstream stream(xmlBytes);
+        return Network::readXml(filenameLegacy, stream);
+    };
+
+    const std::string& expectedLegacy = ResourceFixture::getResource(filenameLegacy);
+    Network networkLegacy = test::converter::RoundTrip::run(network, writer, reader, test::converter::RoundTrip::compareXml, expectedLegacy);
+    
+    LineFortescue& fLine2 = networkLegacy.getLine("NHV1_NHV2_1").getExtension<LineFortescue>();
+
+    BOOST_CHECK_CLOSE(fLine.getRz(), fLine2.getRz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(fLine.getXz(), fLine2.getXz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK(std::isnan(fLine2.getG1z()));
+    BOOST_CHECK(std::isnan(fLine2.getG2z()));
+    BOOST_CHECK(std::isnan(fLine2.getB1z()));
+    BOOST_CHECK(std::isnan(fLine2.getB2z()));
+    BOOST_CHECK(fLine2.isOpenPhaseA());
+    BOOST_CHECK(!fLine2.isOpenPhaseB());
+    BOOST_CHECK(fLine2.isOpenPhaseC());
+
+}
+
+
 
 BOOST_FIXTURE_TEST_CASE(TwoWTFortescueXmlSerializerTest, test::ResourceFixture) {
     Network network = create2WTFortescueNetwork();

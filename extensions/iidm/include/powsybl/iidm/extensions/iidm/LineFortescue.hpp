@@ -27,13 +27,41 @@ public:  // Extension
     const std::type_index& getType() const override;
 
 
-    LineFortescue(Line& line, double rz, double xz, bool openPhaseA, bool openPhaseB, bool openPhaseC);
+    LineFortescue(Line& line, double rz, double xz, double g1z, double b1z, double g2z, double b2z, bool openPhaseA, bool openPhaseB, bool openPhaseC);
 
+    /**
+     * The zero-sequence resistance of the line
+     */
     double getRz() const;
+    /**
+     * The zero-sequence reactance of the line
+     */
     double getXz() const;
 
     LineFortescue& setRz(double rz);
     LineFortescue& setXz(double xz);
+
+    /**
+     * The zero-sequence shunt conductance of side 1 of the line
+     */
+    double getG1z() const;
+    /**
+     * The zero-sequence shunt susceptance of side 1 of the line
+     */
+    double getB1z() const;
+    /**
+     * The zero-sequence shunt conductance of side 2 of the line
+     */
+    double getG2z() const;
+    /**
+     * The zero-sequence shunt susceptance of side 2 of the line
+     */
+    double getB2z() const;
+
+    LineFortescue& setG1z(double g1z);
+    LineFortescue& setB1z(double b1z);
+    LineFortescue& setG2z(double g2z);
+    LineFortescue& setB2z(double b2z);
 
     bool isOpenPhaseA() const;
     bool isOpenPhaseB() const;
@@ -48,6 +76,11 @@ private:  // Extension
 
     double m_rz;
     double m_xz;
+
+    double m_g1z;
+    double m_b1z;
+    double m_g2z;
+    double m_b2z;
 
     bool m_openPhaseA;
     bool m_openPhaseB;
