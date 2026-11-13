@@ -25,8 +25,15 @@ namespace extensions {
 namespace iidm {
 
 TwoWindingsTransformerFortescueXmlSerializer::TwoWindingsTransformerFortescueXmlSerializer() :
-    converter::xml::AbstractExtensionXmlSerializer("twoWindingsTransformerFortescue", "network", "t2f", "http://www.powsybl.org/schema/iidm/ext/two_windings_transformer_fortescue/1_0") {
+    AbstractVersionableExtensionXmlSerializer("twoWindingsTransformerFortescue", "network", "t2f",
+        converter::xml::ExtensionXmlVersions({
+            {"http://www.powsybl.org/schema/iidm/ext/two_windings_transformer_fortescue/1_0", "t2f", "twoWindingsTransformerFortescue",
+            converter::xml::IidmXmlVersion::V1_0(), converter::xml::IidmXmlVersion::V1_17(), {1,0}},
+            {"http://www.powsybl.org/schema/iidm/ext/two_windings_transformer_fortescue/1_1", "t2f", "twoWindingsTransformerFortescue",
+            converter::xml::IidmXmlVersion::V1_17(), {1,1}}
+        })){
 }
+
 
 Extension& TwoWindingsTransformerFortescueXmlSerializer::read(Extendable& extendable, converter::xml::NetworkXmlReaderContext& context) const {
     if (!stdcxx::isInstanceOf<TwoWindingsTransformer>(extendable)) {
@@ -37,6 +44,13 @@ Extension& TwoWindingsTransformerFortescueXmlSerializer::read(Extendable& extend
     double rz = reader.getOptionalAttributeValue(FORTESCUE_RZ, stdcxx::nan());
     double xz = reader.getOptionalAttributeValue(FORTESCUE_XZ, stdcxx::nan());
     bool freefluxes = reader.getAttributeValue<bool>(FORTESCUE_FREE_FLUXES);
+
+    double xm = stdcxx::nan();
+    const auto& extensionVersion = getExtensionVersionImported(context);
+    if (extensionVersion >= versionOf("1.1")) {
+        xm = reader.getOptionalAttributeValue(FORTESCUE_XM, stdcxx::nan());
+    }
+
     const auto& connectionType1 = Enum::fromString<WindingConnectionType>(reader.getAttributeValue(CONNECTION_TYPE_1));
     const auto& connectionType2 = Enum::fromString<WindingConnectionType>(reader.getAttributeValue(CONNECTION_TYPE_2));
     double groundingR1 = reader.getOptionalAttributeValue(FORTESCUE_GROUNDING_R_1, 0.0);
@@ -48,6 +62,7 @@ Extension& TwoWindingsTransformerFortescueXmlSerializer::read(Extendable& extend
                 .withRz(rz)
                 .withXz(xz)
                 .withFreeFluxes(freefluxes)
+                .withXm(xm)
                 .withConnectionType1(connectionType1)
                 .withConnectionType2(connectionType2)
                 .withGroundingR1(groundingR1)
@@ -65,6 +80,12 @@ void TwoWindingsTransformerFortescueXmlSerializer::write(const Extension& extens
     writer.writeOptionalAttribute(FORTESCUE_RZ,fortescuetwt.getRz());
     writer.writeOptionalAttribute(FORTESCUE_XZ,fortescuetwt.getXz());
     writer.writeAttribute(FORTESCUE_FREE_FLUXES, fortescuetwt.isFreeFluxes());
+
+    const auto& extensionVersion = getExtensionVersionToExport(context);
+    if (extensionVersion >= versionOf("1.1")) {
+        context.getWriter().writeOptionalAttribute(FORTESCUE_XM, fortescuetwt.getXm());
+    }
+
     writer.writeAttribute(CONNECTION_TYPE_1, Enum::toString(fortescuetwt.getConnectionType1()));
     writer.writeAttribute(CONNECTION_TYPE_2, Enum::toString(fortescuetwt.getConnectionType2()));
     writer.writeOptionalAttribute(FORTESCUE_GROUNDING_R_1,fortescuetwt.getGroundingR1(), 0.0);

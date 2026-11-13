@@ -29,6 +29,7 @@ static const char* const FORTESCUE_G2Z = "g2z";
 static const char* const FORTESCUE_RZ = "rz";
 static const char* const FORTESCUE_RN = "rn";
 static const char* const FORTESCUE_XZ = "xz";
+static const char* const FORTESCUE_XM = "xm";
 static const char* const FORTESCUE_XN = "xn";
 static const char* const CONNECTION_TYPE = "connectionType";
 static const char* const CONNECTION_TYPE_1 = "connectionType1";

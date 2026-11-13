@@ -8,7 +8,7 @@
 #ifndef POWSYBL_IIDM_EXTENSIONS_IIDM_TWOWINDINGSTRANSFORMERFORTESCUEXMLSERIALIZER_HPP
 #define POWSYBL_IIDM_EXTENSIONS_IIDM_TWOWINDINGSTRANSFORMERFORTESCUEXMLSERIALIZER_HPP
 
-#include <powsybl/iidm/converter/xml/AbstractExtensionXmlSerializer.hpp>
+#include <powsybl/iidm/converter/xml/AbstractVersionableExtensionXmlSerializer.hpp>
 
 namespace powsybl {
 
@@ -18,7 +18,7 @@ namespace extensions {
 
 namespace iidm {
 
-class TwoWindingsTransformerFortescueXmlSerializer : public converter::xml::AbstractExtensionXmlSerializer {
+class TwoWindingsTransformerFortescueXmlSerializer : public converter::xml::AbstractVersionableExtensionXmlSerializer {
 
 public: // ExtensionXmlSerializer
     Extension& read(Extendable& extendable, converter::xml::NetworkXmlReaderContext& context) const override;

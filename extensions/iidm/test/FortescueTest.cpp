@@ -187,6 +187,7 @@ BOOST_AUTO_TEST_CASE(FortescueConstructorTest) {
     BOOST_CHECK_CLOSE(0.1, fTwoWT.getRz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(2.0, fTwoWT.getXz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK(fTwoWT.isFreeFluxes());
+    BOOST_TEST(std::isnan(fTwoWT.getXm()));
     BOOST_CHECK_EQUAL(WindingConnectionType::Y_GROUNDED, fTwoWT.getConnectionType1());
     BOOST_CHECK_EQUAL(WindingConnectionType::DELTA, fTwoWT.getConnectionType2());
     BOOST_CHECK_CLOSE(0.02, fTwoWT.getGroundingR1(), std::numeric_limits<double>::epsilon());
@@ -196,6 +197,7 @@ BOOST_AUTO_TEST_CASE(FortescueConstructorTest) {
     fTwoWT.setRz(0.11);
     fTwoWT.setXz(2.03);
     fTwoWT.setFreeFluxes(false);
+    fTwoWT.setXm(0.5);
     fTwoWT.setConnectionType1(WindingConnectionType::Y);
     fTwoWT.setConnectionType2(WindingConnectionType::Y_GROUNDED);
     fTwoWT.setGroundingR1(0.03);
@@ -204,6 +206,7 @@ BOOST_AUTO_TEST_CASE(FortescueConstructorTest) {
     fTwoWT.setGroundingX2(0.0001);
     BOOST_CHECK_CLOSE(0.11, fTwoWT.getRz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(2.03, fTwoWT.getXz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(0.5, fTwoWT.getXm(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK(!fTwoWT.isFreeFluxes());
     BOOST_CHECK_EQUAL(WindingConnectionType::Y, fTwoWT.getConnectionType1());
     BOOST_CHECK_EQUAL(WindingConnectionType::Y_GROUNDED, fTwoWT.getConnectionType2());
@@ -290,8 +293,6 @@ BOOST_FIXTURE_TEST_CASE(LineFortescueXmlSerializerV10Test, test::ResourceFixture
     network.setCaseDate(stdcxx::DateTime::parse("2016-12-07T11:18:52.881+01:00"));
     LineFortescue& fLine = network.getLine("NHV1_NHV2_1").getExtension<LineFortescue>();
 
-    // const std::string& networkStr = ResourceFixture::getResource("/fortescue/lineFortescueRef_1.0.xml");
-
     std::string filenameLegacy= "/fortescue/lineFortescueRef_1.0.xml";
     const converter::xml::IidmXmlVersion& version = converter::xml::IidmXmlVersion::V1_15();
 
@@ -323,8 +324,6 @@ BOOST_FIXTURE_TEST_CASE(LineFortescueXmlSerializerV10Test, test::ResourceFixture
 
 }
 
-
-
 BOOST_FIXTURE_TEST_CASE(TwoWTFortescueXmlSerializerTest, test::ResourceFixture) {
     Network network = create2WTFortescueNetwork();
     network.setCaseDate(stdcxx::DateTime::parse("2016-12-07T11:18:52.881+01:00"));
@@ -339,12 +338,75 @@ BOOST_FIXTURE_TEST_CASE(TwoWTFortescueXmlSerializerTest, test::ResourceFixture) 
     BOOST_CHECK_CLOSE(f2WT.getRz(), f2WT2.getRz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(f2WT.getXz(), f2WT2.getXz(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_EQUAL(f2WT.isFreeFluxes(), f2WT2.isFreeFluxes());
+    BOOST_CHECK(std::isnan(f2WT2.getXm()));
     BOOST_CHECK_EQUAL(f2WT.getConnectionType1(), f2WT2.getConnectionType1());
     BOOST_CHECK_EQUAL(f2WT.getConnectionType2(), f2WT2.getConnectionType2());
     BOOST_CHECK_CLOSE(f2WT.getGroundingR1(), f2WT2.getGroundingR1(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(f2WT.getGroundingX1(), f2WT2.getGroundingX1(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(f2WT.getGroundingR2(), f2WT2.getGroundingR2(), std::numeric_limits<double>::epsilon());
     BOOST_CHECK_CLOSE(f2WT.getGroundingX2(), f2WT2.getGroundingX2(), std::numeric_limits<double>::epsilon());
+}
+BOOST_FIXTURE_TEST_CASE(TwoWTFortescueXmlSerializerWithMagnetizingReactanceTest, test::ResourceFixture) {
+    Network network = create2WTFortescueNetwork();
+    network.setCaseDate(stdcxx::DateTime::parse("2016-12-07T11:18:52.881+01:00"));
+    TwoWindingsTransformerFortescue& f2WT = network.getTwoWindingsTransformer("NGEN_NHV1").getExtension<TwoWindingsTransformerFortescue>();
+    f2WT.setXm(0.5);
+    BOOST_CHECK_CLOSE(0.5, f2WT.getXm(), std::numeric_limits<double>::epsilon());
+
+    const std::string& networkStr = ResourceFixture::getResource("/fortescue/twoWindingsTransformerFortescueRefWithMagnetizingReactance.xml");
+
+    Network network2 = test::converter::RoundTrip::runXml(network, networkStr);
+
+    TwoWindingsTransformerFortescue& f2WT2 = network2.getTwoWindingsTransformer("NGEN_NHV1").getExtension<TwoWindingsTransformerFortescue>();
+
+    BOOST_CHECK_CLOSE(f2WT.getRz(), f2WT2.getRz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getXz(), f2WT2.getXz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_EQUAL(f2WT.isFreeFluxes(), f2WT2.isFreeFluxes());
+    BOOST_CHECK_CLOSE(f2WT.getXm(), f2WT2.getXm(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_EQUAL(f2WT.getConnectionType1(), f2WT2.getConnectionType1());
+    BOOST_CHECK_EQUAL(f2WT.getConnectionType2(), f2WT2.getConnectionType2());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingR1(), f2WT2.getGroundingR1(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingX1(), f2WT2.getGroundingX1(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingR2(), f2WT2.getGroundingR2(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingX2(), f2WT2.getGroundingX2(), std::numeric_limits<double>::epsilon());
+
+}
+BOOST_FIXTURE_TEST_CASE(TwoWTFortescueXmlSerializerV10Test, test::ResourceFixture) {
+    Network network = create2WTFortescueNetwork();
+    network.setCaseDate(stdcxx::DateTime::parse("2016-12-07T11:18:52.881+01:00"));
+    TwoWindingsTransformerFortescue& f2WT = network.getTwoWindingsTransformer("NGEN_NHV1").getExtension<TwoWindingsTransformerFortescue>();
+    f2WT.setXm(0.5);
+
+    std::string filenameLegacy= "/fortescue/twoWindingsTransformerFortescueRef_1.0.xml";
+    const converter::xml::IidmXmlVersion& version = converter::xml::IidmXmlVersion::V1_15();
+
+    const auto& writer = [&version, &filenameLegacy, &f2WT](const Network& n, std::ostream& stream) {
+        converter::ExportOptions options;
+        options.addExtensionVersion(f2WT.getName(), "1.0");
+        options.setVersion(version.toString("."));
+        Network::writeXml(filenameLegacy, stream, n, options);
+    };
+    const auto& reader = [&filenameLegacy](const std::string& xmlBytes) {
+        std::istringstream stream(xmlBytes);
+        return Network::readXml(filenameLegacy, stream);
+    };
+
+    const std::string& expectedLegacy = ResourceFixture::getResource(filenameLegacy);
+    Network networkLegacy = test::converter::RoundTrip::run(network, writer, reader, test::converter::RoundTrip::compareXml, expectedLegacy);
+    
+    TwoWindingsTransformerFortescue& f2WT2 = networkLegacy.getTwoWindingsTransformer("NGEN_NHV1").getExtension<TwoWindingsTransformerFortescue>();
+
+    BOOST_CHECK_CLOSE(f2WT.getRz(), f2WT2.getRz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getXz(), f2WT2.getXz(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_EQUAL(f2WT.isFreeFluxes(), f2WT2.isFreeFluxes());
+    BOOST_CHECK(std::isnan(f2WT2.getXm()));
+    BOOST_CHECK_EQUAL(f2WT.getConnectionType1(), f2WT2.getConnectionType1());
+    BOOST_CHECK_EQUAL(f2WT.getConnectionType2(), f2WT2.getConnectionType2());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingR1(), f2WT2.getGroundingR1(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingX1(), f2WT2.getGroundingX1(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingR2(), f2WT2.getGroundingR2(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(f2WT.getGroundingX2(), f2WT2.getGroundingX2(), std::numeric_limits<double>::epsilon());
+
 }
 
 BOOST_FIXTURE_TEST_CASE(ThreeWTFortescueXmlSerializerTest, test::ResourceFixture) {

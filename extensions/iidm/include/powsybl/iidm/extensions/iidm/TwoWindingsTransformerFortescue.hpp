@@ -29,7 +29,7 @@ public:  // Extension
     const std::type_index& getType() const override;
 
 
-    TwoWindingsTransformerFortescue(TwoWindingsTransformer& twt, double rz, double xz, bool freeFluxes,
+    TwoWindingsTransformerFortescue(TwoWindingsTransformer& twt, double rz, double xz, bool freeFluxes, double xm,
                                     WindingConnectionType connectionType1, WindingConnectionType connectionType2,
                                     double groundingR1, double groundingX1, double groundingR2, double groundingX2 );
 
@@ -37,6 +37,10 @@ public:  // Extension
     bool isFreeFluxes() const;
     double getRz() const;
     double getXz() const;
+    /**
+     * The magnetizing reactance of the two-winding transformer, if not considered infinite
+     */
+    double getXm() const;
     double getGroundingR1() const;
     double getGroundingX1() const;
     double getGroundingR2() const;
@@ -47,6 +51,7 @@ public:  // Extension
     TwoWindingsTransformerFortescue& setFreeFluxes(bool freeFluxes);
     TwoWindingsTransformerFortescue& setRz(double rz);
     TwoWindingsTransformerFortescue& setXz(double xz);
+    TwoWindingsTransformerFortescue& setXm(double xm);
     TwoWindingsTransformerFortescue& setGroundingR1(double groundingR);
     TwoWindingsTransformerFortescue& setGroundingX1(double groundingX);
     TwoWindingsTransformerFortescue& setGroundingR2(double groundingR);
@@ -60,6 +65,7 @@ private:  // Extension
     double m_rz;
     double m_xz;
     bool m_freeFluxes;
+    double m_xm;
     WindingConnectionType m_connectionType1;
     WindingConnectionType m_connectionType2;
     double m_groundingR1;

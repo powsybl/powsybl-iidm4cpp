@@ -26,7 +26,7 @@ TwoWindingsTransformerFortescueAdder::TwoWindingsTransformerFortescueAdder(Exten
 
 std::unique_ptr<Extension> TwoWindingsTransformerFortescueAdder::createExtension(Extendable& extendable) const {
     if (stdcxx::isInstanceOf<TwoWindingsTransformer>(extendable)) {
-        return stdcxx::make_unique<TwoWindingsTransformerFortescue>(dynamic_cast<TwoWindingsTransformer&>(extendable), m_rz, m_xz, m_freeFluxes,
+        return stdcxx::make_unique<TwoWindingsTransformerFortescue>(dynamic_cast<TwoWindingsTransformer&>(extendable), m_rz, m_xz, m_freeFluxes, m_xm,
                                     m_connectionType1, m_connectionType2, m_groundingR1, m_groundingX1, m_groundingR2, m_groundingX2);
     }
     throw AssertionError(stdcxx::format("Unexpected extendable type: %1% (%2% expected)", stdcxx::demangle(extendable), stdcxx::demangle<TwoWindingsTransformer>()));
@@ -42,6 +42,10 @@ TwoWindingsTransformerFortescueAdder& TwoWindingsTransformerFortescueAdder::with
 }
 TwoWindingsTransformerFortescueAdder& TwoWindingsTransformerFortescueAdder::withFreeFluxes(bool freeFluxes) {
     m_freeFluxes = freeFluxes;
+    return *this;
+}
+TwoWindingsTransformerFortescueAdder& TwoWindingsTransformerFortescueAdder::withXm(double xm) {
+    m_xm = xm;
     return *this;
 }
 TwoWindingsTransformerFortescueAdder& TwoWindingsTransformerFortescueAdder::withConnectionType1(WindingConnectionType connectionType1) {

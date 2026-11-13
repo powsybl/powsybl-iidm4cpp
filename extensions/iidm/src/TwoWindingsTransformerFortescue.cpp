@@ -19,13 +19,14 @@ namespace extensions {
 
 namespace iidm {
 
-TwoWindingsTransformerFortescue::TwoWindingsTransformerFortescue(TwoWindingsTransformer& twt, double rz, double xz, bool freeFluxes,
+TwoWindingsTransformerFortescue::TwoWindingsTransformerFortescue(TwoWindingsTransformer& twt, double rz, double xz, bool freeFluxes, double xm,
                                     WindingConnectionType connectionType1, WindingConnectionType connectionType2,
                                     double groundingR1, double groundingX1, double groundingR2, double groundingX2 ) :
     Extension(twt),
     m_rz(rz),
     m_xz(xz),
     m_freeFluxes(freeFluxes),
+    m_xm(xm),
     m_connectionType1(connectionType1),
     m_connectionType2(connectionType2),
     m_groundingR1(groundingR1),
@@ -59,6 +60,9 @@ double TwoWindingsTransformerFortescue::getRz() const {
 double TwoWindingsTransformerFortescue::getXz() const {
     return m_xz;
 }
+double TwoWindingsTransformerFortescue::getXm() const {
+    return m_xm;
+}
 double TwoWindingsTransformerFortescue::getGroundingR1() const {
     return m_groundingR1;
 }
@@ -88,6 +92,10 @@ TwoWindingsTransformerFortescue& TwoWindingsTransformerFortescue::setRz(double r
 }
 TwoWindingsTransformerFortescue& TwoWindingsTransformerFortescue::setXz(double xz) {
     m_xz = xz;
+    return *this;
+}
+TwoWindingsTransformerFortescue& TwoWindingsTransformerFortescue::setXm(double xm) {
+    m_xm = xm;
     return *this;
 }
 TwoWindingsTransformerFortescue& TwoWindingsTransformerFortescue::setGroundingR1(double groundingR) {

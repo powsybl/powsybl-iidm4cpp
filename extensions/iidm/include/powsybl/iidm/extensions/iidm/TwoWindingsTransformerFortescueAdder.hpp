@@ -58,6 +58,7 @@ public:
     TwoWindingsTransformerFortescueAdder& withRz(double rz);
     TwoWindingsTransformerFortescueAdder& withXz(double xz);
     TwoWindingsTransformerFortescueAdder& withFreeFluxes(bool freeFluxes);
+    TwoWindingsTransformerFortescueAdder& withXm(double xm);
     TwoWindingsTransformerFortescueAdder& withConnectionType1(WindingConnectionType connectionType1);
     TwoWindingsTransformerFortescueAdder& withConnectionType2(WindingConnectionType connectionType2);
     TwoWindingsTransformerFortescueAdder& withGroundingR1(double groundingR1);
@@ -80,6 +81,7 @@ private:
     double m_rz = stdcxx::nan();
     double m_xz = stdcxx::nan();
     bool m_freeFluxes = DEFAULT_FREE_FLUXES;
+    double m_xm = stdcxx::nan();
     WindingConnectionType m_connectionType1 = DEFAULT_LEG1_CONNECTION_TYPE;
     WindingConnectionType m_connectionType2 = DEFAULT_LEG2_CONNECTION_TYPE;
     double m_groundingR1 = DEFAULT_GROUNDING_R;
