@@ -9,6 +9,7 @@
 
 #include <boost/test/unit_test.hpp>
 
+#include <powsybl/iidm/AbstractTerminalTopologyVisitor.hpp>
 #include <powsybl/iidm/Bus.hpp>
 #include <powsybl/iidm/BusbarSection.hpp>
 #include <powsybl/iidm/Generator.hpp>
@@ -1746,6 +1747,100 @@ BOOST_AUTO_TEST_CASE(testIsolatedLoadBusBranch) {
     BOOST_CHECK_EQUAL("VL2_0", getConnectableBusInBusBreakerView(l4).get().getId());
     POWSYBL_ASSERT_REF_FALSE(getBusInBusView(l4));
     POWSYBL_ASSERT_REF_FALSE(getConnectableBusInBusView(l4));
+
+}
+
+
+class TestTerminalTopologyVisitor : public AbstractTerminalTopologyVisitor {
+public:
+    TestTerminalTopologyVisitor() = default;
+
+    void reset() {
+        m_visited.clear();
+    }
+
+    const std::map<IdentifiableType, std::set<std::string>>& getConnectables() const {
+        return m_visited;
+    }
+
+    void visitTerminal(const Terminal& terminal) override {
+        m_visited[terminal.getConnectable().get().getType()].emplace(terminal.getConnectable().get().getId());
+    }
+
+private:
+    std::map<IdentifiableType, std::set<std::string>> m_visited;
+};
+
+BOOST_AUTO_TEST_CASE(testCalculatedBusConnectableTerminals) {
+    //Create network with calculated bus with both connected and connectable terminals 
+    Network network("test", "test");
+
+    Substation& substation = network.newSubstation()
+        .setId("S")
+        .add();
+
+    VoltageLevel& vl = substation.newVoltageLevel()
+        .setId("VL")
+        .setTopologyKind(TopologyKind::NODE_BREAKER)
+        .setNominalV(400.0)
+        .add();
+
+    // Create busbar section at node 0
+    vl.getNodeBreakerView().newBusbarSection().setId("BBS").setNode(0).add();
+
+    // Create load at node 1
+    vl.newLoad().setId("L1").setNode(1).setP0(10).setQ0(0).add();
+    // Connect BBS to L1 via closed breaker -> L1 is connected
+    vl.getNodeBreakerView().newBreaker().setId("B1").setNode1(0).setNode2(1).setOpen(false).add();
+
+    // Create generator at node 2
+    vl.newGenerator()
+        .setId("G1")
+        .setNode(2)
+        .setMinP(0)
+        .setMaxP(100)
+        .setTargetP(50)
+        .setTargetV(400)
+        .setVoltageRegulatorOn(true)
+        .add();
+    // Connect BBS to G1 via open breaker -> G1 is connectable but not connected
+    vl.getNodeBreakerView().newBreaker().setId("B2").setNode1(0).setNode2(2).setOpen(true).add();
+
+    //get the calculated bus
+    BOOST_CHECK_EQUAL(1, vl.getBusView().getBusCount());
+    POWSYBL_ASSERT_REF_TRUE(vl.getBusView().getBus("VL_0"));
+    Bus& bus = vl.getBusView().getBus("VL_0").get();
+
+    auto nbBusTerminals = bus.getConnectedTerminalCount();
+    BOOST_CHECK_EQUAL(2, nbBusTerminals);
+
+    TestTerminalTopologyVisitor visitor;
+
+    //Visit Connected equipments : should only visit BBS1 and L1:
+    bus.visitConnectedEquipments(visitor);
+    auto visitedConnected = visitor.getConnectables();
+    BOOST_CHECK_EQUAL(2, visitedConnected.size());
+    BOOST_CHECK_EQUAL(1, visitedConnected.count(IdentifiableType::LOAD));
+    BOOST_CHECK_EQUAL(1, visitedConnected[IdentifiableType::LOAD].size());
+    BOOST_CHECK_EQUAL(1, visitedConnected[IdentifiableType::LOAD].count("L1"));
+    BOOST_CHECK_EQUAL(1, visitedConnected.count(IdentifiableType::BUSBAR_SECTION));
+    BOOST_CHECK_EQUAL(1, visitedConnected[IdentifiableType::BUSBAR_SECTION].size());
+    BOOST_CHECK_EQUAL(1, visitedConnected[IdentifiableType::BUSBAR_SECTION].count("BBS"));
+
+    //Visit Connected Or Connectable : should visit BBS1, L1 and G1:
+    visitor.reset();
+    bus.visitConnectedOrConnectableEquipments(visitor);
+    auto visitedConnectable = visitor.getConnectables();
+    BOOST_CHECK_EQUAL(3, visitedConnectable.size());
+    BOOST_CHECK_EQUAL(1, visitedConnectable.count(IdentifiableType::LOAD));
+    BOOST_CHECK_EQUAL(1, visitedConnectable[IdentifiableType::LOAD].size());
+    BOOST_CHECK_EQUAL(1, visitedConnectable[IdentifiableType::LOAD].count("L1"));
+    BOOST_CHECK_EQUAL(1, visitedConnectable.count(IdentifiableType::BUSBAR_SECTION));
+    BOOST_CHECK_EQUAL(1, visitedConnectable[IdentifiableType::BUSBAR_SECTION].size());
+    BOOST_CHECK_EQUAL(1, visitedConnectable[IdentifiableType::BUSBAR_SECTION].count("BBS"));
+    BOOST_CHECK_EQUAL(1, visitedConnectable.count(IdentifiableType::GENERATOR));
+    BOOST_CHECK_EQUAL(1, visitedConnectable[IdentifiableType::GENERATOR].size());
+    BOOST_CHECK_EQUAL(1, visitedConnectable[IdentifiableType::GENERATOR].count("G1"));
 
 }
 

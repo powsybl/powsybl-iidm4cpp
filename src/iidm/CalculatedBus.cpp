@@ -25,9 +25,11 @@ namespace iidm {
 CalculatedBus::CalculatedBus(const std::string& id, const std::string& name, bool fictitious, VoltageLevel& voltageLevel, const std::vector<unsigned long>& nodes, std::vector<std::reference_wrapper<NodeTerminal> >&& terminals) :
     Bus(id, name, fictitious),
     m_voltageLevel(voltageLevel),
-    m_terminals(std::move(terminals)),
-    m_terminalRef(findTerminal(voltageLevel, nodes, m_terminals)),
+    m_connectedTerminals(std::move(terminals)),
+    m_terminalRef(findTerminal(voltageLevel, nodes, m_connectedTerminals)),
     m_nodes(nodes.begin(), nodes.end()) {
+        m_connectableTerminals.clear();
+        //only "connected" NodeTerminals are passed to this constructor
 }
 
 void CalculatedBus::checkValidity() const {
@@ -63,7 +65,7 @@ stdcxx::Reference<Component> CalculatedBus::getConnectedComponent() {
 unsigned long CalculatedBus::getConnectedTerminalCount() const {
     checkValidity();
 
-    return m_terminals.size();
+    return m_connectedTerminals.size();
 }
 
 stdcxx::const_range<Terminal> CalculatedBus::getConnectedTerminals() const {
@@ -71,7 +73,7 @@ stdcxx::const_range<Terminal> CalculatedBus::getConnectedTerminals() const {
 
     const auto& mapper = stdcxx::map<std::reference_wrapper<NodeTerminal>, Terminal>;
 
-    return m_terminals | boost::adaptors::transformed(mapper);
+    return m_connectedTerminals | boost::adaptors::transformed(mapper);
 }
 
 stdcxx::range<Terminal> CalculatedBus::getConnectedTerminals() {
@@ -79,7 +81,17 @@ stdcxx::range<Terminal> CalculatedBus::getConnectedTerminals() {
 
     const auto& mapper = stdcxx::map<std::reference_wrapper<NodeTerminal>, Terminal>;
 
-    return m_terminals | boost::adaptors::transformed(mapper);
+    return m_connectedTerminals | boost::adaptors::transformed(mapper);
+}
+
+stdcxx::range<Terminal> CalculatedBus::getConnectableTerminals() {
+    checkValidity();
+    if(m_connectableTerminals.empty()) {
+        buildConnectableTerminalsCache();
+    }
+    const auto& mapper = stdcxx::map<std::reference_wrapper<NodeTerminal>, Terminal>;
+
+    return m_connectableTerminals | boost::adaptors::transformed(mapper);
 }
 
 stdcxx::CReference<Component> CalculatedBus::getSynchronousComponent() const {
@@ -110,13 +122,14 @@ VoltageLevel& CalculatedBus::getVoltageLevel() {
 void CalculatedBus::invalidate() {
     m_valid = false;
     m_voltageLevel.reset();
-    m_terminals.clear();
+    m_connectedTerminals.clear();
+    m_connectableTerminals.clear();
     m_terminalRef.reset();
 }
 
 Bus& CalculatedBus::setAngle(double angle) {
     checkValidity();
-    for (auto& terminal : m_terminals) {
+    for (auto& terminal : m_connectedTerminals) {
         terminal.get().setAngle(angle);
     }
 
@@ -125,21 +138,21 @@ Bus& CalculatedBus::setAngle(double angle) {
 
 void CalculatedBus::setConnectedComponentNumber(const stdcxx::optional<unsigned long>& connectedComponentNumber) {
     checkValidity();
-    for (auto terminal : m_terminals) {
+    for (auto terminal : m_connectedTerminals) {
         terminal.get().setConnectedComponentNumber(connectedComponentNumber);
     }
 }
 
 void CalculatedBus::setSynchronousComponentNumber(const stdcxx::optional<unsigned long>& synchronousComponentNumber) {
     checkValidity();
-    for (auto terminal : m_terminals) {
+    for (auto terminal : m_connectedTerminals) {
         terminal.get().setSynchronousComponentNumber(synchronousComponentNumber);
     }
 }
 
 Bus& CalculatedBus::setV(double v) {
     checkValidity();
-    for (auto& terminal : m_terminals) {
+    for (auto& terminal : m_connectedTerminals) {
         terminal.get().setV(v);
     }
 
@@ -147,8 +160,7 @@ Bus& CalculatedBus::setV(double v) {
 }
 
 void CalculatedBus::visitConnectedOrConnectableEquipments(TopologyVisitor& visitor) {
-    const auto& mapper = stdcxx::upcast<NodeTerminal, Terminal>;
-    TopologyVisitor::visitEquipments(m_terminals | boost::adaptors::transformed(mapper), visitor);
+    TopologyVisitor::visitEquipments(getConnectableTerminals(), visitor);
 }
 
 double CalculatedBus::getFictitiousP0() const {
@@ -225,6 +237,36 @@ Bus& CalculatedBus::setFictitiousQ0(double q0) {
     }
 
     return *this;
+}
+
+void CalculatedBus::buildConnectableTerminalsCache() {
+    
+    m_connectableTerminals.clear();
+    m_connectableTerminals = m_connectedTerminals;
+
+    //Go through NBK bus topology looking after a connectable bus that would match this bus
+    for (const auto& node : m_voltageLevel.get().getNodeBreakerView().getNodes()) {
+        const auto& refNodeTerminal = m_voltageLevel.get().getNodeBreakerView().getTerminal(node);
+        if (refNodeTerminal) {
+            const auto& connectableBus = refNodeTerminal.get().getBusView().getConnectableBus();
+            auto& nodeTerminal = dynamic_cast<NodeTerminal&>(refNodeTerminal.get());
+            if (static_cast<bool>(connectableBus) && stdcxx::areSame(connectableBus.get(), *this)) {
+                //This bus is a connectable bus for that Node:
+                //add it in the connectableTerminals ,if not already in it
+
+                auto it = std::find_if(m_connectableTerminals.begin(), m_connectableTerminals.end(), [&nodeTerminal](const std::reference_wrapper<NodeTerminal>& ter) {
+                    return stdcxx::areSame(nodeTerminal, ter.get());
+                });
+                if (it==m_connectableTerminals.end()) {
+                // not already present -> add in the list
+                    m_connectableTerminals.emplace_back(std::ref(nodeTerminal));
+                }
+
+            }
+            //ignore if no connectable bus
+        }
+    }
+
 }
 
 }  // namespace iidm

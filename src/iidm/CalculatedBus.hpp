@@ -38,6 +38,8 @@ public: // Bus
 
     stdcxx::range<Terminal> getConnectedTerminals() override;
 
+    stdcxx::range<Terminal> getConnectableTerminals();
+
     stdcxx::CReference<Component> getSynchronousComponent() const override;
 
     stdcxx::Reference<Component> getSynchronousComponent() override;
@@ -91,12 +93,23 @@ private:
 private:
     void checkValidity() const;
 
+    void buildConnectableTerminalsCache();
+
 private:
     stdcxx::Reference<VoltageLevel> m_voltageLevel;
 
     bool m_valid = true;
 
-    std::vector<std::reference_wrapper<NodeTerminal> > m_terminals;
+    /**
+     * list of connected NodeTerminals this Calculated is build from
+     */
+    std::vector<std::reference_wrapper<NodeTerminal> > m_connectedTerminals;
+
+    /**
+     * list of NodeTerminals this bus is connected or connectable.
+     * This list is computed once, by looking into the nodebreaker's topology BusView after eligible Connectable Bus
+     */
+    std::vector<std::reference_wrapper<NodeTerminal>> m_connectableTerminals;
 
     stdcxx::CReference<NodeTerminal> m_terminalRef;
 
