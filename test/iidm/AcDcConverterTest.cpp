@@ -871,6 +871,90 @@ BOOST_AUTO_TEST_CASE(testDroopCurve) {
     POWSYBL_ASSERT_REF_FALSE(acDcConverterA.getDroopCurve());
 }
 
+BOOST_AUTO_TEST_CASE(testMinMaxP) {
+    Network networkLcc = createAcDcNetwork();
+    auto& lccA = createLccA(networkLcc);
+
+    Network networkVsc = createAcDcNetwork();
+    auto& vscA = createVscA(networkVsc);
+
+    //Default values :
+    BOOST_CHECK_EQUAL(lccA.getMinP(), -std::numeric_limits<double>::max());
+    BOOST_CHECK_EQUAL(lccA.getMaxP(), std::numeric_limits<double>::max());
+    BOOST_CHECK_EQUAL(vscA.getMinP(), -std::numeric_limits<double>::max());
+    BOOST_CHECK_EQUAL(vscA.getMaxP(), std::numeric_limits<double>::max());
+
+    //Setter:
+    lccA.setMinP(-500.).setMaxP(1000.);
+    vscA.setMinP(-500.).setMaxP(1000.);
+    BOOST_CHECK_CLOSE(-500, lccA.getMinP(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(-500, vscA.getMinP(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(1000, lccA.getMaxP(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(1000, vscA.getMaxP(), std::numeric_limits<double>::epsilon());
+    //Rejects NaN or invalid limits
+    POWSYBL_ASSERT_THROW(lccA.setMinP(stdcxx::nan()), ValidationException, "AC/DC Line Commutated Converter 'converterA': invalid value (nan) for minP");
+    POWSYBL_ASSERT_THROW(lccA.setMaxP(stdcxx::nan()), ValidationException, "AC/DC Line Commutated Converter 'converterA': invalid value (nan) for maxP");
+    POWSYBL_ASSERT_THROW(lccA.setMinP(1100.0), ValidationException, "AC/DC Line Commutated Converter 'converterA': Invalid active limits [1100, 1000]");
+    POWSYBL_ASSERT_THROW(lccA.setMaxP(-600.0), ValidationException, "AC/DC Line Commutated Converter 'converterA': Invalid active limits [-500, -600]");
+
+    POWSYBL_ASSERT_THROW(vscA.setMinP(stdcxx::nan()), ValidationException, "AC/DC Voltage Source Converter 'converterA': invalid value (nan) for minP");
+    POWSYBL_ASSERT_THROW(vscA.setMaxP(stdcxx::nan()), ValidationException, "AC/DC Voltage Source Converter 'converterA': invalid value (nan) for maxP");
+    POWSYBL_ASSERT_THROW(vscA.setMinP(1100.0), ValidationException, "AC/DC Voltage Source Converter 'converterA': Invalid active limits [1100, 1000]");
+    POWSYBL_ASSERT_THROW(vscA.setMaxP(-600.0), ValidationException, "AC/DC Voltage Source Converter 'converterA': Invalid active limits [-500, -600]");
+
+    //Adder:
+    Line& lineLcc = networkLcc.getLine("LINEBX");
+    LineCommutatedConverterAdder lccAdder = createLccAdder(networkLcc.getVoltageLevel("VLB"))
+                .setId("converterB")
+                .setBus1("B1B")
+                .setBus2("B2B")
+                .setDcNode1("dcNode1b")
+                .setDcNode2("dcNode2b")
+                .setDcConnected1(false)
+                .setDcConnected2(false)
+                .setPccTerminal(stdcxx::ref(lineLcc.getTerminal1()))
+                .setReactiveModel(LineCommutatedConverter::ReactiveModel::CALCULATED_POWER_FACTOR)
+                .setPowerFactor(0.6);
+
+    Line& lineVsc = networkVsc.getLine("LINEBX");
+    VoltageSourceConverterAdder vscAdder = createVscAdder(networkVsc.getVoltageLevel("VLB"))
+                .setId("converterB")
+                .setBus1("B1B")
+                .setBus2("B2B")
+                .setDcNode1("dcNode1b")
+                .setDcNode2("dcNode2b")
+                .setDcConnected1(false)
+                .setDcConnected2(false)
+                .setPccTerminal(stdcxx::ref(lineVsc.getTerminal1()))
+                .setVoltageRegulatorOn(false)
+                .setReactivePowerSetpoint(0.0);
+
+    //Rejects NaN or invalid limits:
+    lccAdder.setMinP(stdcxx::nan());
+    POWSYBL_ASSERT_THROW(lccAdder.add(), ValidationException, "AC/DC Line Commutated Converter 'converterB': invalid value (nan) for minP");
+    lccAdder.setMinP(-500.0).setMaxP(stdcxx::nan());
+    POWSYBL_ASSERT_THROW(lccAdder.add(), ValidationException, "AC/DC Line Commutated Converter 'converterB': invalid value (nan) for maxP");
+    lccAdder.setMaxP(-600);
+    POWSYBL_ASSERT_THROW(lccAdder.add(), ValidationException, "AC/DC Line Commutated Converter 'converterB': Invalid active limits [-500, -600]");
+    lccAdder.setMaxP(1000.);
+
+    vscAdder.setMinP(stdcxx::nan());
+    POWSYBL_ASSERT_THROW(vscAdder.add(), ValidationException, "AC/DC Voltage Source Converter 'converterB': invalid value (nan) for minP");
+    vscAdder.setMinP(-500.0).setMaxP(stdcxx::nan());
+    POWSYBL_ASSERT_THROW(vscAdder.add(), ValidationException, "AC/DC Voltage Source Converter 'converterB': invalid value (nan) for maxP");
+    vscAdder.setMaxP(-600);
+    POWSYBL_ASSERT_THROW(vscAdder.add(), ValidationException, "AC/DC Voltage Source Converter 'converterB': Invalid active limits [-500, -600]");
+    vscAdder.setMaxP(1000.);
+
+    auto& lccAdded = lccAdder.add();
+    auto& vscAdded = vscAdder.add();
+    BOOST_CHECK_CLOSE(-500, lccAdded.getMinP(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(-500, vscAdded.getMinP(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(1000, lccAdded.getMaxP(), std::numeric_limits<double>::epsilon());
+    BOOST_CHECK_CLOSE(1000, vscAdded.getMaxP(), std::numeric_limits<double>::epsilon());
+
+}
+
 
 BOOST_AUTO_TEST_SUITE_END()
 

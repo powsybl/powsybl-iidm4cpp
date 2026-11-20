@@ -19,14 +19,16 @@ namespace iidm {
 AcDcConverter::AcDcConverter(unsigned long variantArraySize,
                     double idleLoss, double switchingLoss, double resistiveLoss, 
                     const stdcxx::Reference<Terminal>& pccTerminal, const AcDcConverter::ControlMode& controlMode,
-                    double targetP, double targetVdc) :
+                    double targetP, double targetVdc, double minP, double maxP) :
     m_idleLoss(idleLoss),
     m_switchingLoss(switchingLoss),
     m_resistiveLoss(resistiveLoss),
     m_pccRegulatingTerminal(pccTerminal),
     m_controlMode(variantArraySize, controlMode),
     m_targetP(variantArraySize, targetP),
-    m_targetVdc(variantArraySize, targetVdc) {
+    m_targetVdc(variantArraySize, targetVdc),
+    m_minP(minP),
+    m_maxP(maxP) {
     if(static_cast<bool>(m_pccRegulatingTerminal)) {
         m_pccRegulatingTerminal.get().registerReferrer(*this);
     }
@@ -301,6 +303,27 @@ AcDcConverter& AcDcConverter::setTargetVdc(double targetVdc) {
     checkAcDcConverterControl(*this, getControlMode(), getTargetP(), targetVdc, n.getMinimumValidationLevel());
     m_targetVdc[n.getVariantIndex()] = targetVdc;
     n.invalidateValidationLevel();
+    return *this;
+}
+
+double AcDcConverter::getMinP() const{
+    return m_minP;
+}
+AcDcConverter& AcDcConverter::setMinP(double minP) {
+    checkMinP(*this, minP);
+    checkActivePowerLimits(*this, minP, m_maxP);
+    m_minP = minP;
+
+    return *this;
+}
+double AcDcConverter::getMaxP() const {
+    return m_maxP;
+}
+AcDcConverter& AcDcConverter::setMaxP(double maxP) {
+    checkMaxP(*this, maxP);
+    checkActivePowerLimits(*this, m_minP, maxP);
+    m_maxP = maxP;
+
     return *this;
 }
 

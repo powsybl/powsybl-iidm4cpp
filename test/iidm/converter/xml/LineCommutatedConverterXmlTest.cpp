@@ -199,6 +199,40 @@ BOOST_FIXTURE_TEST_CASE(LineCommutatedConverterNotSupportedTest, test::ResourceF
 
 }
 
+Network createNetworkWithNonDefaultMinP() {
+    Network network("lineCommutatedConverterTest", "code");
+    network.setCaseDate(stdcxx::DateTime::parse("2025-01-02T03:04:05.000+01:00"));
+    DcNode& dcNode1 = network.newDcNode().setId("dcNode1").setNominalV(500.).add();
+    DcNode& dcNode2 = network.newDcNode().setId("dcNode2").setNominalV(500.).add();
+    Substation& s = network.newSubstation().setId("S").add();
+    VoltageLevel& vl = s.newVoltageLevel().setId("vl").setTopologyKind(TopologyKind::BUS_BREAKER).setNominalV(400.).add();
+    vl.getBusBreakerView().newBus().setId("bus").add();
+    vl.newLineCommutatedConverter()
+                .setId("lcc")
+                .setDcNode1(dcNode1.getId()).setDcConnected1(false)
+                .setDcNode2(dcNode2.getId()).setDcConnected2(false)
+                .setConnectableBus1("bus")
+                .setReactiveModel(LineCommutatedConverter::ReactiveModel::FIXED_POWER_FACTOR)
+                .setPowerFactor(0.92)
+                .setControlMode(AcDcConverter::ControlMode::V_DC)
+                .setTargetVdc(500.)
+                .setMinP(-100.)
+                .add();
+    return network;
+}
+
+BOOST_FIXTURE_TEST_CASE(testMinPExportCapabilities, test::ResourceFixture) {
+    Network network = createNetworkWithNonDefaultMinP();
+    const std::string& filename = "lineCommutatedConverterWithMinP.xml";
+
+    POWSYBL_ASSERT_THROW(Network::writeXml(filename, network), PowsyblException, "'lcc' : minP serialization is not yet supported. To force the export of the network and ignore this value, either use the config parameter iidm.export.xml.force-export-network-with-beta-features, or ExportOptions::setForceExportNetworkWithBetaFeatures");
+
+    ExportOptions options;
+    options.setVersion(IidmXmlVersion::CURRENT_IIDM_XML_VERSION().toString(".")).setForceExportNetworkWithBetaFeatures(true);
+
+    BOOST_CHECK_NO_THROW(Network::writeXml(filename, network, options));
+}
+
 BOOST_AUTO_TEST_SUITE_END()
 
 }  // namespace xml

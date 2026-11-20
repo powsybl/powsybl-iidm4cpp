@@ -50,6 +50,9 @@ public:
     Adder& setTargetP(double targetP);
     Adder& setTargetVdc(double targetVdc);
 
+    Adder& setMinP(double minP);
+    Adder& setMaxP(double maxP);
+
 protected:
     AcDcConverterAdder(VoltageLevel& voltageLevel);
 
@@ -75,6 +78,9 @@ protected:
     AcDcConverter::ControlMode m_controlMode = AcDcConverter::ControlMode::V_DC;
     double m_targetP = stdcxx::nan();
     double m_targetVdc = stdcxx::nan();
+
+    double m_minP = -std::numeric_limits<double>::max();
+    double m_maxP = std::numeric_limits<double>::max();
 
 private:
     VoltageLevel& m_voltageLevel;

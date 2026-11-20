@@ -17,9 +17,9 @@ namespace iidm {
 LineCommutatedConverter::LineCommutatedConverter(const std::string& id, const std::string& name, bool fictitious, unsigned long variantArraySize, 
                     double idleLoss, double switchingLoss, double resistiveLoss, 
                     const stdcxx::Reference<Terminal>& pccTerminal, const ControlMode& controlMode, double targetP, double targetVdc, 
-                    const ReactiveModel& reactiveModel, double powerFactor) :
+                    double minP, double maxP, const ReactiveModel& reactiveModel, double powerFactor) :
     Identifiable(id, name, fictitious),
-    AcDcConverter(variantArraySize, idleLoss, switchingLoss, resistiveLoss, pccTerminal, controlMode, targetP, targetVdc),
+    AcDcConverter(variantArraySize, idleLoss, switchingLoss, resistiveLoss, pccTerminal, controlMode, targetP, targetVdc, minP, maxP),
     m_reactiveModel(reactiveModel),
     m_powerFactor(powerFactor) {
 }

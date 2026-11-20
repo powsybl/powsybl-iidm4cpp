@@ -129,6 +129,17 @@ Adder& AcDcConverterAdder<Added, Adder>::setTargetVdc(double targetVdc) {
 }
 
 template <typename Added, typename Adder>
+Adder& AcDcConverterAdder<Added, Adder>::setMinP(double minP) {
+    m_minP = minP;
+    return static_cast<Adder&>(*this);
+}
+template <typename Added, typename Adder>
+Adder& AcDcConverterAdder<Added, Adder>::setMaxP(double maxP) {
+    m_maxP = maxP;
+    return static_cast<Adder&>(*this);
+}
+
+template <typename Added, typename Adder>
 std::unique_ptr<Terminal> AcDcConverterAdder<Added, Adder>::checkAndGetTerminal1() {
     return TerminalBuilder(m_voltageLevel, *this, TerminalNumber::ONE)
                .setNode(m_node1)
@@ -158,7 +169,9 @@ void AcDcConverterAdder<Added, Adder>::checkAcDcConverter() {
     Network& network = getNetwork();
     network.setValidationLevelIfGreaterThan(checkAcDcConverterControl(*this, m_controlMode, m_targetP, m_targetVdc, network.getMinimumValidationLevel()));
     checkAcDcConverterPccTerminal(*this, m_pccTerminal, m_voltageLevel);
-
+    checkMinP(*this, m_minP);
+    checkMaxP(*this, m_maxP);
+    checkActivePowerLimits(*this, m_minP, m_maxP);
 }
 template <typename Added, typename Adder>
 Added& AcDcConverterAdder<Added, Adder>::checkAndAdd(std::unique_ptr<Added>&& converter) {

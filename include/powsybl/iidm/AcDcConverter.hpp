@@ -34,7 +34,7 @@ protected:
     AcDcConverter(unsigned long variantArraySize,
                     double idleLoss, double switchingLoss, double resistiveLoss, 
                     const stdcxx::Reference<Terminal>& pccTerminal, const ControlMode& controlMode,
-                    double targetP, double targetVdc);
+                    double targetP, double targetVdc, double minP, double maxP);
 public:
     ~AcDcConverter() noexcept override = default;
 
@@ -156,6 +156,14 @@ public:
      * Get the target DC voltage (kV DC)
      */
     double getTargetVdc() const;
+    /**
+     * Get the minimal active power (MW)
+     */
+    double getMinP() const;
+    /**
+     * Get the maximal active power (MW)
+     */
+    double getMaxP() const;
 
     virtual void remove() override;
 
@@ -189,6 +197,14 @@ public:
      * Set the target DC voltage (kV DC)
      */
     AcDcConverter& setTargetVdc(double targetVdc);
+    /**
+     * Set the minimal active power (MW)
+     */
+    AcDcConverter& setMinP(double minP);
+    /**
+     * Set the maximal active power (MW)
+     */
+    AcDcConverter& setMaxP(double maxP);
 
     /**
      * Create a new Droop Curve
@@ -216,6 +232,9 @@ private:
 
     std::vector<double> m_targetP;
     std::vector<double> m_targetVdc;
+
+    double m_minP;
+    double m_maxP;
 
     std::unique_ptr<DroopCurve> m_droopCurve = nullptr;
 

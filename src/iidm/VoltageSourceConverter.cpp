@@ -17,9 +17,9 @@ namespace iidm {
 VoltageSourceConverter::VoltageSourceConverter(const std::string& id, const std::string& name, bool fictitious, unsigned long variantArraySize, 
                     double idleLoss, double switchingLoss, double resistiveLoss, 
                     const stdcxx::Reference<Terminal>& pccTerminal, const ControlMode& controlMode, double targetP, double targetVdc, 
-                    bool voltageRegulatorOn, double reactivePowerSetpoint, double voltageSetpoint) :
+                    double minP, double maxP, bool voltageRegulatorOn, double reactivePowerSetpoint, double voltageSetpoint) :
     Identifiable(id, name, fictitious),
-    AcDcConverter(variantArraySize, idleLoss, switchingLoss, resistiveLoss, pccTerminal, controlMode, targetP, targetVdc),
+    AcDcConverter(variantArraySize, idleLoss, switchingLoss, resistiveLoss, pccTerminal, controlMode, targetP, targetVdc, minP, maxP),
     m_voltageRegulatorOn(variantArraySize, voltageRegulatorOn),
     m_reactivePowerSetpoint(variantArraySize, reactivePowerSetpoint),
     m_voltageSetpoint(variantArraySize, voltageSetpoint) {

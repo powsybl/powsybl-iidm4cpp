@@ -79,7 +79,7 @@ protected:
     VoltageSourceConverter(const std::string& id, const std::string& name, bool fictitious, unsigned long variantArraySize, 
                     double idleLoss, double switchingLoss, double resistiveLoss, 
                     const stdcxx::Reference<Terminal>& pccTerminal, const ControlMode& controlMode, double targetP, double targetVdc,
-                    bool voltageRegulatorOn, double reactivePowerSetpoint, double voltageSetpoint);
+                    double minP, double maxP, bool voltageRegulatorOn, double reactivePowerSetpoint, double voltageSetpoint);
     friend class VoltageSourceConverterAdder;
 
 private:

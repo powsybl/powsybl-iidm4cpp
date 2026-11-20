@@ -32,7 +32,7 @@ VoltageSourceConverter& VoltageSourceConverterAdder::add() {
 
     auto ptrConverter = std::unique_ptr<VoltageSourceConverter>(new VoltageSourceConverter(id, getName(), isFictitious(), network.getVariantManager().getVariantArraySize(), 
                     m_idleLoss, m_switchingLoss, m_resistiveLoss, m_pccTerminal, m_controlMode, m_targetP, m_targetVdc, 
-                    m_voltageRegulatorOn, m_reactivePowerSetpoint, m_voltageSetpoint));
+                    m_minP, m_maxP, m_voltageRegulatorOn, m_reactivePowerSetpoint, m_voltageSetpoint));
 
     auto& converter = checkAndAdd(std::move(ptrConverter));
     return converter;

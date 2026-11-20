@@ -50,8 +50,8 @@ public:
 protected:
     LineCommutatedConverter(const std::string& id, const std::string& name, bool fictitious, unsigned long variantArraySize, 
                     double idleLoss, double switchingLoss, double resistiveLoss, 
-                    const stdcxx::Reference<Terminal>& pccTerminal, const ControlMode& controlMode, double targetP, double targetVdc, 
-                    const ReactiveModel& reactiveModel, double powerFactor);
+                    const stdcxx::Reference<Terminal>& pccTerminal, const ControlMode& controlMode, double targetP, double targetVdc,
+                    double minP, double maxP, const ReactiveModel& reactiveModel, double powerFactor);
     friend class LineCommutatedConverterAdder;
 
 private:

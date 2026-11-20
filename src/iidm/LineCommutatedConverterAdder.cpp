@@ -31,7 +31,7 @@ LineCommutatedConverter& LineCommutatedConverterAdder::add() {
 
     auto ptrConverter = std::unique_ptr<LineCommutatedConverter>(new LineCommutatedConverter(id, getName(), isFictitious(), getNetwork().getVariantManager().getVariantArraySize(), 
                     m_idleLoss, m_switchingLoss, m_resistiveLoss, m_pccTerminal, m_controlMode, m_targetP, m_targetVdc, 
-                    m_reactiveModel, m_powerFactor));
+                    m_minP, m_maxP, m_reactiveModel, m_powerFactor));
 
     auto& converter = checkAndAdd(std::move(ptrConverter));
     return converter;

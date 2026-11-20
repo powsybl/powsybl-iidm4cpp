@@ -110,6 +110,17 @@ void AbstractAcDcConverterXml<Added, Adder>::writeRootElementAttributes(const Ad
     writer.writeOptionalAttribute(TARGET_P, converter.getTargetP());
     writer.writeOptionalAttribute(TARGET_VDC, converter.getTargetVdc());
 
+    if(converter.getMinP() != -std::numeric_limits<double>::max() && !context.getOptions().isForceExportNetworkWithBetaFeatures()) {
+        throw PowsyblException( 
+            stdcxx::format("'%1%' : minP serialization is not yet supported. To force the export of the network and ignore this value, either use the config parameter iidm.export.xml.force-export-network-with-beta-features, or ExportOptions::setForceExportNetworkWithBetaFeatures",
+                 converter.getId()));
+    }
+    if(converter.getMaxP() != std::numeric_limits<double>::max() && !context.getOptions().isForceExportNetworkWithBetaFeatures()) {
+        throw PowsyblException( 
+            stdcxx::format("'%1%' : maxP serialization is not yet supported. To force the export of the network and ignore this value, either use the config parameter iidm.export.xml.force-export-network-with-beta-features, or ExportOptions::setForceExportNetworkWithBetaFeatures",
+                 converter.getId()));
+    }
+
     writeNodeOrBus(converter, context);
 }
 
