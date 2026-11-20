@@ -31,36 +31,38 @@ public:
 
     class Feeder {
     public:
-        Feeder(const std::string& name, unsigned long order, const Direction& direction);
+        explicit Feeder(const Direction& direction, const stdcxx::optional<std::string>& name = stdcxx::optional<std::string>(), const stdcxx::optional<unsigned long>& order = stdcxx::optional<unsigned long>());
 
         const Direction& getDirection() const;
 
-        const std::string& getName() const;
+        stdcxx::optional<std::string> getName() const;
 
-        unsigned long getOrder() const;
+        stdcxx::optional<unsigned long> getOrder() const;
 
         Feeder& setDirection(const Direction& direction);
 
         Feeder& setName(const std::string& name);
 
         Feeder& setOrder(unsigned long order);
+        
+        Feeder& removeOrder();
+        Feeder& removeName();
 
     private:
-        std::string m_name;
-
-        unsigned long m_order;
-
         Direction m_direction;
+
+        stdcxx::optional<std::string> m_name;
+
+        stdcxx::optional<unsigned long> m_order;
     };
 
     using OptionalFeeder = stdcxx::optional<Feeder>;
 
-public:  // Extension
+    // Extension
     const std::string& getName() const override;
 
     const std::type_index& getType() const override;
 
-public:
     stdcxx::CReference<Feeder> getFeeder() const;
 
     stdcxx::Reference<Feeder> getFeeder();
@@ -77,18 +79,17 @@ public:
 
     stdcxx::Reference<Feeder> getFeeder3();
 
-private:  // Extension
+private:  
+    // Extension
     void assertExtendable(const stdcxx::Reference<Extendable>& extendable) const override;
 
-private:
+
     static void check(const OptionalFeeder& feeder, const OptionalFeeder& feeder1, const OptionalFeeder& feeder2, const OptionalFeeder& feeder3);
 
-private:
     ConnectablePosition(Connectable& connectable, const OptionalFeeder& feeder, const OptionalFeeder& feeder1, const OptionalFeeder& feeder2, const OptionalFeeder& feeder3);
 
     friend class ConnectablePositionAdder;
 
-private:
     OptionalFeeder m_feeder;
 
     OptionalFeeder m_feeder1;
