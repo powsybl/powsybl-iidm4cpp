@@ -26,7 +26,7 @@ class PilotPointAdder;
 
 class ControlZoneAdder {
 public:
-    ControlZoneAdder(SecondaryVoltageControlAdder& parent);
+    explicit ControlZoneAdder(SecondaryVoltageControlAdder& parent);
 
     ~ControlZoneAdder() noexcept = default;
     ControlZoneAdder(const ControlZoneAdder&) = default;

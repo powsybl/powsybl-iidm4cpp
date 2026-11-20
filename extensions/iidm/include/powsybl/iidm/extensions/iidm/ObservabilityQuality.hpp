@@ -21,7 +21,7 @@ namespace iidm {
 
 class ObservabilityQuality {
 public:
-    ObservabilityQuality(double standardDeviation);
+    explicit ObservabilityQuality(double standardDeviation);
     ObservabilityQuality(double standardDeviation, stdcxx::optional<bool> redundant);
 
     ~ObservabilityQuality() noexcept = default;

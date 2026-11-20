@@ -26,7 +26,6 @@ public:  // Extension
 
     const std::type_index& getType() const override;
 
-public:
     bool isStandby() const;
     StandbyAutomaton& setStandby(bool standby);
 
@@ -49,7 +48,6 @@ public:
 private:  // Extension
     void assertExtendable(const stdcxx::Reference<Extendable>& extendable) const override;
 
-private:
     StandbyAutomaton(StaticVarCompensator& svc, double b0, bool standby,
                                 double lowVoltageSetpoint, double highVoltageSetpoint,
                                 double lowVoltageThreshold, double highVoltageThreshold);
@@ -59,7 +57,6 @@ private:
 
     friend class StandbyAutomatonAdder;
 
-private:
     double m_b0;
 
     bool m_standby;

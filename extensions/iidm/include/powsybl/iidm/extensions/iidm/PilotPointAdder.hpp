@@ -25,7 +25,7 @@ class ControlZoneAdder;
 class PilotPointAdder {
 public:
 
-    PilotPointAdder(ControlZoneAdder& parent);
+    explicit PilotPointAdder(ControlZoneAdder& parent);
 
     ~PilotPointAdder() noexcept = default;
     PilotPointAdder(const PilotPointAdder&) = default;

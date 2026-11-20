@@ -24,7 +24,6 @@ public:  // ExtensionXmlSerializer
 
     void write(const Extension& extension, converter::xml::NetworkXmlWriterContext& context) const override;
 
-public:
     StandbyAutomatonXmlSerializer();
 
     ~StandbyAutomatonXmlSerializer() noexcept override = default;

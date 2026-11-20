@@ -20,7 +20,7 @@ namespace iidm {
 
 class ControlUnit {
 public:
-    ControlUnit(const std::string& id, bool participate = true);
+    explicit ControlUnit(const std::string& id, bool participate = true);
 
     ControlUnit() = delete;
     ControlUnit(const ControlUnit& coord) = default;

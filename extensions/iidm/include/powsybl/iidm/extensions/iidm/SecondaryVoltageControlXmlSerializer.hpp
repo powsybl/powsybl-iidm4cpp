@@ -36,7 +36,6 @@ public:  // ExtensionXmlSerializer
     void writePilotPoint(const PilotPoint& pilotPoint, converter::xml::NetworkXmlWriterContext& context) const;
     void writeControlUnits(const std::vector<ControlUnit>& controlUnits, converter::xml::NetworkXmlWriterContext& context) const;
 
-public:
     SecondaryVoltageControlXmlSerializer();
 
     ~SecondaryVoltageControlXmlSerializer() noexcept override = default;

@@ -31,7 +31,7 @@ public:
 
     class Feeder {
     public:
-        Feeder(const Direction& direction, const stdcxx::optional<std::string>& name = stdcxx::optional<std::string>(), const stdcxx::optional<unsigned long>& order = stdcxx::optional<unsigned long>());
+        explicit Feeder(const Direction& direction, const stdcxx::optional<std::string>& name = stdcxx::optional<std::string>(), const stdcxx::optional<unsigned long>& order = stdcxx::optional<unsigned long>());
 
         const Direction& getDirection() const;
 
@@ -58,12 +58,11 @@ public:
 
     using OptionalFeeder = stdcxx::optional<Feeder>;
 
-public:  // Extension
+    // Extension
     const std::string& getName() const override;
 
     const std::type_index& getType() const override;
 
-public:
     stdcxx::CReference<Feeder> getFeeder() const;
 
     stdcxx::Reference<Feeder> getFeeder();
@@ -80,18 +79,17 @@ public:
 
     stdcxx::Reference<Feeder> getFeeder3();
 
-private:  // Extension
+private:  
+    // Extension
     void assertExtendable(const stdcxx::Reference<Extendable>& extendable) const override;
 
-private:
+
     static void check(const OptionalFeeder& feeder, const OptionalFeeder& feeder1, const OptionalFeeder& feeder2, const OptionalFeeder& feeder3);
 
-private:
     ConnectablePosition(Connectable& connectable, const OptionalFeeder& feeder, const OptionalFeeder& feeder1, const OptionalFeeder& feeder2, const OptionalFeeder& feeder3);
 
     friend class ConnectablePositionAdder;
 
-private:
     OptionalFeeder m_feeder;
 
     OptionalFeeder m_feeder1;

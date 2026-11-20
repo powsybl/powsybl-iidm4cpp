@@ -23,7 +23,7 @@ class ControlZoneAdder;
 class ControlUnitAdder {
 public:
 
-    ControlUnitAdder(ControlZoneAdder& parent);
+    explicit ControlUnitAdder(ControlZoneAdder& parent);
 
     ~ControlUnitAdder() noexcept = default;
     ControlUnitAdder(const ControlUnitAdder&) = default;
