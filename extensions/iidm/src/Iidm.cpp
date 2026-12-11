@@ -28,6 +28,7 @@
 #include <powsybl/iidm/extensions/iidm/LoadAsymmetricalXmlSerializer.hpp>
 #include <powsybl/iidm/extensions/iidm/ManualFrequencyRestorationReserveXmlSerializer.hpp>
 #include <powsybl/iidm/extensions/iidm/MeasurementsXmlSerializer.hpp>
+#include <powsybl/iidm/extensions/iidm/ObservabilityAreaXmlSerializer.hpp>
 #include <powsybl/iidm/extensions/iidm/ReferencePrioritiesXmlSerializer.hpp>
 #include <powsybl/iidm/extensions/iidm/ReferenceTerminalsXmlSerializer.hpp>
 #include <powsybl/iidm/extensions/iidm/RemoteReactivePowerControlXmlSerializer.hpp>
@@ -72,6 +73,7 @@ std::vector<std::unique_ptr<ExtensionProvider>> create() {
     serializers.emplace_back(stdcxx::make_unique<LoadAsymmetricalXmlSerializer>());
     serializers.emplace_back(stdcxx::make_unique<ManualFrequencyRestorationReserveXmlSerializer>());
     serializers.emplace_back(stdcxx::make_unique<MeasurementsXmlSerializer>());
+    serializers.emplace_back(stdcxx::make_unique<ObservabilityAreaXmlSerializer>());
     serializers.emplace_back(stdcxx::make_unique<ReferencePrioritiesXmlSerializer>());
     serializers.emplace_back(stdcxx::make_unique<ReferenceTerminalsXmlSerializer>());
     serializers.emplace_back(stdcxx::make_unique<RemoteReactivePowerControlXmlSerializer>());

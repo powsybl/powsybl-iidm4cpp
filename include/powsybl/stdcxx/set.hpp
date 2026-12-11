@@ -32,6 +32,22 @@ std::set<T> toSet(std::vector<T>&& vector) {
     return std::set<T>(std::make_move_iterator(vector.begin()), std::make_move_iterator(vector.end()));
 }
 
+    /**
+     * Test that all element of 'subset' is contained in the given 'set'
+     * 
+     * Return true if the subset is empty.
+     */
+template <typename T>
+bool containsSubSet(const std::set<T>& set, const std::set<T>& subSet) {
+    for (const auto& n : subSet) {
+        if(!set.count(n)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+
 }  // namespace stdcxx
 
 #endif  // POWSYBL_STDCXX_SET_HPP

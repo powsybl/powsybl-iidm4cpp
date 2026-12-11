@@ -12,6 +12,7 @@
 #include <iosfwd>
 #include <list>
 #include <memory>
+#include <set>
 #include <string>
 
 #include <libxml/xmlwriter.h>
@@ -29,6 +30,7 @@ public:
     void setPrefix(const std::string& prefix, const std::string& uri);
 
     void writeArrayAttribute(const std::string& attributeName, const std::list<std::string>& listValue);
+    void writeArrayAttribute(const std::string& attributeName, const std::set<std::string>& setValue);
 
     void writeAttribute(const std::string& attributeName, bool attributeValue);
 

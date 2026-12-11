@@ -17,6 +17,8 @@ set(EXT_SOURCES
     src/BranchObservability.cpp
     src/BranchObservabilityAdder.cpp
     src/BranchObservabilityXmlSerializer.cpp
+    src/BusBreakerAreaCharacteristics.cpp
+    src/BusBreakerObservabilityArea.cpp
     src/ControlUnit.cpp
     src/ControlUnitAdder.cpp
     src/ControlZone.cpp
@@ -79,7 +81,12 @@ set(EXT_SOURCES
     src/MeasurementsAdder.cpp
     src/MeasurementsXmlSerializer.cpp
     src/MeasurementValidationUtil.cpp
+    src/NodeBreakerAreaCharacteristics.cpp
+    src/NodeBreakerObservabilityArea.cpp
     src/Observability.cpp
+    src/ObservabilityArea.cpp
+    src/ObservabilityAreaAdder.cpp
+    src/ObservabilityAreaXmlSerializer.cpp
     src/ObservabilityQuality.cpp
     src/PilotPoint.cpp
     src/PilotPointAdder.cpp
@@ -150,6 +157,7 @@ set(UNIT_TEST_SOURCES
     test/LoadAsymmetricalTest.cpp
     test/ManualFrequencyRestorationReserveTest.cpp
     test/MeasurementsTest.cpp
+    test/ObservabilityAreaTest.cpp
     test/ReferencePrioritiesTest.cpp
     test/ReferenceTerminalsTest.cpp
     test/RemoteReactivePowerControlTest.cpp

@@ -16,6 +16,8 @@ namespace extensions {
 
 namespace iidm {
 
+static const char* const AREA_NUMBER = "areaNumber";
+static const char* const CONSISTENT_WITH_TOPOLOGY = "consistentWithTopology";
 static const char* const COORDINATE = "coordinate";
 static const char* const DIRECT_SUBTRANS_X = "directSubtransX";
 static const char* const DIRECT_TRANS_X = "directTransX";
@@ -68,6 +70,7 @@ static const char* const RATIO_TAP_CHANGER_3_STATUS = "ratioTapChanger3Status";
 static const char* const REDUNDANT = "redundant";
 static const char* const SIDE = "side";
 static const char* const STANDARD_DEVIATION = "standardDeviation";
+static const char* const STATUS = "status";
 static const char* const STEP_UP_TRANSFORMER_REACTANCE = "stepUpTransformerReactance";
 static const char* const STEP_UP_TRANSFORMER_X = "stepUpTransformerX";
 static const char* const TAP_CHANGER = "tapChanger";

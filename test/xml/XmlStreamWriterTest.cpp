@@ -113,11 +113,18 @@ BOOST_AUTO_TEST_CASE(writeListAttributeCSVFormated) {
     writer.writeStartDocument("UTF-8", "1.0");
     writer.writeStartElement("", "element");
 
-    writer.writeArrayAttribute("testListFormated0", {"\"", "\"\"", "\"\"\"", ",", ",\",", " ","A"});
-    writer.writeArrayAttribute("testListFormated1", {"test\"Value"});
-    writer.writeArrayAttribute("testListFormated2", {"\"testValue"});
-    writer.writeArrayAttribute("testListFormated3", {"testValue\""});
-    writer.writeArrayAttribute("testListFormated4", {"test,Value,,,,"});
+    writer.writeArrayAttribute("testListFormated0", std::list<std::string>{"\"", "\"\"", "\"\"\"", ",", ",\",", " ","A"});
+    writer.writeArrayAttribute("testListFormated1", std::list<std::string>{"test\"Value"});
+    writer.writeArrayAttribute("testListFormated2", std::list<std::string>{"\"testValue"});
+    writer.writeArrayAttribute("testListFormated3", std::list<std::string>{"testValue\""});
+    writer.writeArrayAttribute("testListFormated4", std::list<std::string>{"test,Value,,,,"});
+
+    //Set will use the same formating but will be sorted
+    writer.writeArrayAttribute("testSetFormated0", std::set<std::string>{"\"", "\"\"", "\"\"\"", ",", ",\",", " ","A"});
+    writer.writeArrayAttribute("testSetFormated1", std::set<std::string>{"test\"Value"});
+    writer.writeArrayAttribute("testSetFormated2", std::set<std::string>{"\"testValue"});
+    writer.writeArrayAttribute("testSetFormated3", std::set<std::string>{"testValue\""});
+    writer.writeArrayAttribute("testSetFormated4", std::set<std::string>{"test,Value,,,,"});
 
     writer.writeEndElement();
     writer.writeEndDocument();
@@ -129,6 +136,12 @@ BOOST_AUTO_TEST_CASE(writeListAttributeCSVFormated) {
     BOOST_CHECK(result.find("testListFormated2=\"&quot;&quot;&quot;testValue&quot;\"") != std::string::npos);
     BOOST_CHECK(result.find("testListFormated3=\"&quot;testValue&quot;&quot;&quot;\"") != std::string::npos);
     BOOST_CHECK(result.find("testListFormated4=\"&quot;test,Value,,,,&quot;\"") != std::string::npos);
+
+    BOOST_CHECK(result.find("testSetFormated0=\" ,&quot;&quot;&quot;&quot;,&quot;&quot;&quot;&quot;&quot;&quot;,&quot;&quot;&quot;&quot;&quot;&quot;&quot;&quot;,&quot;,&quot;,&quot;,&quot;&quot;,&quot;,A\"") != std::string::npos);
+    BOOST_CHECK(result.find("testSetFormated1=\"&quot;test&quot;&quot;Value&quot;\"") != std::string::npos);
+    BOOST_CHECK(result.find("testSetFormated2=\"&quot;&quot;&quot;testValue&quot;\"") != std::string::npos);
+    BOOST_CHECK(result.find("testSetFormated3=\"&quot;testValue&quot;&quot;&quot;\"") != std::string::npos);
+    BOOST_CHECK(result.find("testSetFormated4=\"&quot;test,Value,,,,&quot;\"") != std::string::npos);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

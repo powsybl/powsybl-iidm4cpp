@@ -72,6 +72,25 @@ stdcxx::range<Bus> BusBreakerViewImpl::getBuses() {
     return calculatedBuses | boost::adaptors::transformed(mapper);
 }
 
+std::set<std::string> BusBreakerViewImpl::getBusesIdsFromBusViewBusId(const std::string& mergedBusId) const {
+    std::set<std::string> busesId;
+    stdcxx::Reference<CalculatedBus> mergedBus = m_topologyModel.getCalculatedBusTopology().getBus(mergedBusId, false);
+    if(!static_cast<bool>(mergedBus)) {
+        // no "mergedBus" ith this Id
+        return busesId;
+    }
+
+    for (const auto& node : m_topologyModel.getGraph().getVertices()) {
+        const auto& busViewBus = m_topologyModel.getCalculatedBusTopology().getBus(node);
+        const auto& busBreakerViewBus = m_topologyModel.getCalculatedBusBreakerTopology().getBus(node);
+        if(static_cast<bool>(busViewBus) && static_cast<bool>(busBreakerViewBus) && busViewBus.get().getId()==mergedBusId) {
+            busesId.emplace(busBreakerViewBus.get().getId());
+        }
+    }
+    
+    return busesId;
+}
+
 stdcxx::CReference<Switch> BusBreakerViewImpl::getSwitch(const std::string& switchId) const {
     return m_topologyModel.getCalculatedBusBreakerTopology().getSwitch(switchId, true);
 }

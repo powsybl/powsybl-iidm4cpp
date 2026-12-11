@@ -60,6 +60,8 @@ public:
 
     virtual stdcxx::range<Bus> getBuses() = 0;
 
+    virtual std::set<std::string> getBusesIdsFromBusViewBusId(const std::string& mergedBusId) const = 0;
+
     virtual stdcxx::CReference<Switch> getSwitch(const std::string& switchId) const = 0;
 
     virtual stdcxx::Reference<Switch> getSwitch(const std::string& switchId) = 0;

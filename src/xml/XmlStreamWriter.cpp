@@ -62,6 +62,14 @@ void XmlStreamWriter::writeArrayAttribute(const std::string& attributeName, cons
     writeAttribute(attributeName, listToCSV(listValue));
 }
 
+void XmlStreamWriter::writeArrayAttribute(const std::string& attributeName, const std::set<std::string>& setValue) {
+    std::list<std::string> listValue;
+    for (const auto& val : setValue) {
+        listValue.emplace_back(val);
+    }
+    writeArrayAttribute(attributeName, listValue);
+}
+
 void XmlStreamWriter::writeAttribute(const std::string& attributeName, bool attributeValue) {
     writeAttribute(attributeName, std::string(attributeValue ? "true" : "false"));
 }

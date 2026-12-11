@@ -143,6 +143,8 @@ public: // BusBreakerView
 
     stdcxx::range<Bus> getBuses() override;
 
+    std::set<std::string> getBusesIdsFromBusViewBusId(const std::string& mergedBusId) const override;
+
     stdcxx::CReference<Switch> getSwitch(const std::string& switchId) const override;
 
     stdcxx::Reference<Switch> getSwitch(const std::string& switchId) override;
