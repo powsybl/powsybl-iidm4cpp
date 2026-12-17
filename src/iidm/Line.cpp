@@ -23,6 +23,11 @@ Line::Line(const std::string& id, const std::string& name, bool fictitious, doub
     m_lineCharacteristics(*this, r, x, g1, b1, g2, b2) {
 }
 
+void Line::remove() {
+    notifyRemoval();
+    AbstractConnectableBranch::remove();
+}
+
 double Line::getB1() const {
     return m_lineCharacteristics.getB1();
 }

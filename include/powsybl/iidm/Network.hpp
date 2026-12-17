@@ -584,6 +584,11 @@ public:
 
     virtual VoltageLevelAdder newVoltageLevel();
 
+    /**
+     * Removes the given Identifiable from this Network's Index.
+     * Any cleanup or managing links/references to/with this given Identifaible to remove should be managed before invoking this method.
+     * Some classes (for instance Connectable or AutomationSystem) have remoove() methods to manage this properly.
+     */
     virtual void remove(Identifiable& identifiable);
 
     Network& setCaseDate(const stdcxx::DateTime& caseDate);

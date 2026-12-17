@@ -62,12 +62,16 @@ set(EXT_SOURCES
     src/InjectionObservabilityXmlSerializer.cpp
     src/LegFortescue.cpp
     src/LegFortescueAdder.cpp
+    src/LineCouplings.cpp
+    src/LineCouplingsAdder.cpp
+    src/LineCouplingsXmlSerializer.cpp
     src/LineFortescue.cpp
     src/LineFortescueAdder.cpp
     src/LineFortescueXmlSerializer.cpp
     src/LinePosition.cpp
     src/LinePositionAdder.cpp
     src/LinePositionXmlSerializer.cpp
+    src/LineSegment.cpp
     src/LoadAsymmetrical.cpp
     src/LoadAsymmetricalAdder.cpp
     src/LoadAsymmetricalXmlSerializer.cpp
@@ -81,6 +85,8 @@ set(EXT_SOURCES
     src/MeasurementsAdder.cpp
     src/MeasurementsXmlSerializer.cpp
     src/MeasurementValidationUtil.cpp
+    src/MutualCoupling.cpp
+    src/MutualCouplingAdder.cpp
     src/NodeBreakerAreaCharacteristics.cpp
     src/NodeBreakerObservabilityArea.cpp
     src/Observability.cpp
@@ -154,6 +160,7 @@ set(UNIT_TEST_SOURCES
     test/iidm.cpp
     test/IdentifiableShortCircuitTest.cpp
     test/InjectionObservabilityTest.cpp
+    test/LineCouplingsTest.cpp
     test/LoadAsymmetricalTest.cpp
     test/ManualFrequencyRestorationReserveTest.cpp
     test/MeasurementsTest.cpp

@@ -10,12 +10,13 @@
 
 #include <powsybl/iidm/AbstractConnectableBranch.hpp>
 #include <powsybl/iidm/LineCharacteristics.hpp>
+#include <powsybl/iidm/ReferrerManager.hpp>
 
 namespace powsybl {
 
 namespace iidm {
 
-class Line : public AbstractConnectableBranch {
+class Line : public AbstractConnectableBranch, public ReferrerManager<Line> {
 public:  // Identifiable
     const IdentifiableType& getType() const override;
 
@@ -23,6 +24,8 @@ public:
     Line(const std::string& id, const std::string& name, bool fictitious, double r, double x, double g1, double b1, double g2, double b2);
 
     ~Line() noexcept override = default;
+
+    virtual void remove();
 
     double getB1() const;
 
