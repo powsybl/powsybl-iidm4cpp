@@ -34,9 +34,13 @@ void AbstractConnectableXml::readLoadingLimits(const std::string& type, LimitsAd
     auto&& adder = std::forward<LimitsAdder>(adderValue);
     const powsybl::xml::XmlStreamReader& reader = context.getReader();
     ValidationLevel minValidationLevel = context.getOptions().getMinimalValidationLevel().has_value() ? context.getOptions().getMinimalValidationLevel().get() : context.getNetworkValidationLevel();
+    IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_17(), context.getVersion(), [&reader, &adder](){
+        std::string permanentLimitName = reader.getOptionalAttributeValue(PERMANENT_LIMIT_NAME, LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME);
+        adder.setPermanentLimitName(permanentLimitName);
+    });
     double permanentLimit = reader.getOptionalAttributeValue(PERMANENT_LIMIT, stdcxx::nan());
     if(std::isnan(permanentLimit) && context.getVersion() >= IidmXmlVersion::V1_12() && minValidationLevel == ValidationLevel::STEADY_STATE_HYPOTHESIS) {
-        throw PowsyblException(stdcxx::format("permanentLimit is absent in '%1%'", toString(type.c_str(), index)));
+        throw PowsyblException(stdcxx::format("%1% is absent in '%2%'", PERMANENT_LIMIT, toString(type.c_str(), index)));
     }
     adder.setPermanentLimit(permanentLimit);
     //Read and add temporaryLimits
@@ -162,6 +166,9 @@ void AbstractConnectableXml::writeLoadingLimits(const Limits& limits, powsybl::x
         } // else force export and continue by ignoring this limits
     } else if (!std::isnan(limits.getPermanentLimit()) || !boost::empty(limits.getTemporaryLimits()) || !boost::empty(limits.getFictitiousLimits())) { //DetectionKind::HIGH
         writer.writeStartElement(nsPrefix, toString(type.c_str(), index));
+        IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_17(), version, [&writer, &limits](){
+            writer.writeOptionalAttribute(PERMANENT_LIMIT_NAME, limits.getPermanentLimitName(), LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME);
+        });
         writer.writeAttribute(PERMANENT_LIMIT, limits.getPermanentLimit());
         IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_16(), version, [&nsPrefix, &writer, &limits](){
             PropertiesXml::write(limits, nsPrefix, writer);

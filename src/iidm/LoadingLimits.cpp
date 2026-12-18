@@ -20,6 +20,8 @@ namespace iidm {
 
 const double LoadingLimits::TEMPORARY_LIMIT_EPSILON = 1e-6;
 
+const std::string LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME = "permanent";
+
 LoadingLimits::TemporaryLimit::TemporaryLimit(const std::string& name, double value, unsigned long acceptableDuration, bool hasOverloadingProtection) :
     m_name(name),
     m_value(value),
@@ -43,10 +45,11 @@ bool LoadingLimits::TemporaryLimit::isFictitious() const {
     return m_isFictitious;
 }
 
-LoadingLimits::LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const TemporaryLimits& temporaryLimits, 
-    const FictitiousLimits& fictitiousLimits, const DetectionKind& detectionKind) :
+LoadingLimits::LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const std::string& permanentLimitName,
+    const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits, const DetectionKind& detectionKind) :
     m_limitsGroup(owner),
     m_permanentLimit(permanentLimit),
+    m_permanentLimitName(permanentLimitName),
     m_temporaryLimits(temporaryLimits),
     m_fictitiousLimits(fictitiousLimits),
     m_detectionKind(detectionKind) {
@@ -59,12 +62,17 @@ LoadingLimits::LoadingLimits(OperationalLimitsGroup& owner, double permanentLimi
 
 
 LoadingLimits::LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits) :
-    LoadingLimits(owner, permanentLimit, temporaryLimits, fictitiousLimits, DetectionKind::HIGH) {
+    LoadingLimits(owner, permanentLimit, LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, temporaryLimits, fictitiousLimits, DetectionKind::HIGH) {
+        //limit validations must be performed before calling this constructor (in each adders)
+}
+
+LoadingLimits::LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const std::string& permanentLimitName, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits) :
+    LoadingLimits(owner, permanentLimit, permanentLimitName, temporaryLimits, fictitiousLimits, DetectionKind::HIGH) {
         //limit validations must be performed before calling this constructor (in each adders)
 }
 
 LoadingLimits::LoadingLimits(OperationalLimitsGroup& owner, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits) :
-    LoadingLimits(owner, stdcxx::nan(), temporaryLimits, fictitiousLimits, DetectionKind::LOW) {
+    LoadingLimits(owner, stdcxx::nan(), "", temporaryLimits, fictitiousLimits, DetectionKind::LOW) {
     //limit validations must be performed before calling this constructor (in each adders)
 }
 
@@ -74,6 +82,10 @@ const std::string& LoadingLimits::getLimitsGroupId() const {
 
 double LoadingLimits::getPermanentLimit() const {
     return m_permanentLimit;
+}
+
+const std::string& LoadingLimits::getPermanentLimitName() const {
+    return m_permanentLimitName;
 }
 
 const DetectionKind& LoadingLimits::getDetectionKind() const {
@@ -113,6 +125,11 @@ LoadingLimits& LoadingLimits::setPermanentLimit(double permanentLimit) {
     checkPermanentLimit(m_limitsGroup.get().getValidable(), permanentLimit, m_detectionKind, getTemporaryLimits(), m_limitsGroup.get().getNetwork().getMinimumValidationLevel());
     m_permanentLimit = permanentLimit;
     m_limitsGroup.get().getNetwork().invalidateValidationLevel();
+    return *this;
+}
+
+LoadingLimits& LoadingLimits::setPermanentLimitName(const std::string& limitName) {
+    m_permanentLimitName = limitName;
     return *this;
 }
 

@@ -938,14 +938,14 @@ BOOST_AUTO_TEST_CASE(testLimitViolationUtilsCheckTemporaryLimits) {
 
     checkLimitViolationUtilTemporaryLimits(line, ThreeSides::ONE, {1., 0.95, 1.12}, LimitType::CURRENT, 299, {}); //below any Permanent Limit
     checkLimitViolationUtilTemporaryLimits(line, ThreeSides::ONE, {1., 0.8, 1.37}, LimitType::CURRENT, 310,
-        {ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_1_2", 300,60 * 40}}); // above permanent of activated_1_2
+        {ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_1_2", 300,60 * 40}}); // above permanent of activated_1_2
     checkLimitViolationUtilTemporaryLimits(line, ThreeSides::ONE, {1., 0.82, 1.23}, LimitType::CURRENT, 510, 
-        {ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_1_2", 300, 60 * 40}}); // above permanent of Default, but no temporary above. `checkAllTemporaryLimits` doesn't detect anything in this case. It is the responsibility of `checkPermanentLimit`
+        {ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_1_2", 300, 60 * 40}}); // above permanent of Default, but no temporary above. `checkAllTemporaryLimits` doesn't detect anything in this case. It is the responsibility of `checkPermanentLimit`
     checkLimitViolationUtilTemporaryLimits(line, ThreeSides::ONE, {1., 0.7, 1.5}, LimitType::CURRENT, 701, 
         {ExpectedOverload{"40'", "activated_1_2", 700, 30}}); // above first temporary of 1_2
     checkLimitViolationUtilTemporaryLimits(line, ThreeSides::ONE, {1., 0.92, 2.}, LimitType::CURRENT, 1122, 
         {ExpectedOverload{"40'", "activated_1_2", 700, 30}, 
-         ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_1_1", 1100, 60 * 10}}); // above permanent of 1_1
+         ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_1_1", 1100, 60 * 10}}); // above permanent of 1_1
     checkLimitViolationUtilTemporaryLimits(line, ThreeSides::ONE, {1., 0.87, 1.43}, LimitType::CURRENT, 1450, 
         {ExpectedOverload{"40'", "activated_1_2", 700, 30}, 
          ExpectedOverload{"10'", "activated_1_1", 1200, 60}}); // above first temporary of 1_1
@@ -960,7 +960,7 @@ BOOST_AUTO_TEST_CASE(testLimitViolationUtilsCheckTemporaryLimits) {
     checkLimitViolationUtilTemporaryLimits(transformer, ThreeSides::THREE, {1., 0.99, 1.01}, LimitType::ACTIVE_POWER, 200, {}); // under all limits
     checkLimitViolationUtilTemporaryLimits(transformer, ThreeSides::THREE, {1., 0.96, 1.87}, LimitType::ACTIVE_POWER, 275, {}); // above permanent of Default, but no temporary above. `checkAllTemporaryLimits` doesn't detect anything in this case. It is the responsibility of `checkPermanentLimit`
     checkLimitViolationUtilTemporaryLimits(transformer, ThreeSides::THREE, {1., 0.88, 1.64}, LimitType::ACTIVE_POWER, 375, 
-        {ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_3_1", 350, 45 * 60}}); // above permanent of activated_3_1
+        {ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_3_1", 350, 45 * 60}}); // above permanent of activated_3_1
     checkLimitViolationUtilTemporaryLimits(transformer, ThreeSides::THREE, {1., 0.77, 1.67}, LimitType::ACTIVE_POWER, 405, 
         {ExpectedOverload{"45'", "activated_3_1", 400, 0}}); // above last temporary of activated_3_1
 
@@ -970,10 +970,10 @@ BOOST_AUTO_TEST_CASE(testLimitViolationUtilsCheckTemporaryLimits) {
         {ExpectedOverload{"40'", "activated_2_2", 500, 2400}}); // above first temporary of activated_2_2 (LOW limit)
     checkLimitViolationUtilTemporaryLimits(lowLimitLine, ThreeSides::TWO, {1., 0.7}, LimitType::CURRENT, 650, 
         {ExpectedOverload{"40'", "activated_2_2", 500, 2400},
-         ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_2_1", 600, 600}}); // above permanent of activated_2_1 (HIGH limit)
+         ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_2_1", 600, 600}}); // above permanent of activated_2_1 (HIGH limit)
     checkLimitViolationUtilTemporaryLimits(lowLimitLine, ThreeSides::TWO, {1., 0.7}, LimitType::CURRENT, 950, 
         {ExpectedOverload{"10'", "activated_2_2", 900, 600},
-         ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_2_1", 600, 600}}); // above second temporary of activated_2_2 (LOW limit)
+         ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_2_1", 600, 600}}); // above second temporary of activated_2_2 (LOW limit)
     checkLimitViolationUtilTemporaryLimits(lowLimitLine, ThreeSides::TWO, {1., 0.7}, LimitType::CURRENT, 1100, 
         {ExpectedOverload{"10'", "activated_2_2", 900, 600},
          ExpectedOverload{"10'", "activated_2_1", 1000, 0}}); // above first and last temporary of activated_2_1 (HIGH limit)
@@ -1032,10 +1032,10 @@ BOOST_AUTO_TEST_CASE(testLimitViolationUtilsCheckTemporaryLimitsByGroup) {
           ExpectedOverload{"0.5'", "activated_1_2", 1600, 0}});
 
     checkLimitViolationUtilTemporaryLimitsByGroup(transformer, ThreeSides::THREE, 0.8, {}, LimitType::ACTIVE_POWER, 290, // apply to all selected groups
-        {ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_3_1", 350, 45 * 60}, 
-         ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "not_activated", 300, 25 * 60}}), 
+        {ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_3_1", 350, 45 * 60}, 
+         ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "not_activated", 300, 25 * 60}}), 
     checkLimitViolationUtilTemporaryLimitsByGroup(transformer, ThreeSides::THREE, 0.8, {"activated_3_1"}, LimitType::ACTIVE_POWER, 290, // only reduce "activated_3_1"
-        {ExpectedOverload{LimitViolationUtils::PERMANENT_LIMIT_NAME, "activated_3_1", 350, 45 * 60}});
+        {ExpectedOverload{LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, "activated_3_1", 350, 45 * 60}});
 }
 
 BOOST_AUTO_TEST_SUITE_END()

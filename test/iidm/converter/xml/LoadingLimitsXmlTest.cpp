@@ -98,8 +98,9 @@ Network createBoundaryLineNetwork() {
 }
 
 template <typename L, typename A>
-void createLoadingLimits(LoadingLimitsAdder<L, A>& adder) {
+void createLoadingLimits(LoadingLimitsAdder<L, A>& adder, const std::string& permanentLimitName) {
     adder.setPermanentLimit(350)
+        .setPermanentLimitName(permanentLimitName)
         .beginTemporaryLimit()
             .setValue(370)
             .setAcceptableDuration(20 * 60)
@@ -111,6 +112,11 @@ void createLoadingLimits(LoadingLimitsAdder<L, A>& adder) {
             .setName("10'")
         .endTemporaryLimit()
         .add();
+}
+
+template <typename L, typename A>
+void createLoadingLimits(LoadingLimitsAdder<L, A>& adder) {
+    createLoadingLimits(adder, LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME);
 }
 
 BOOST_FIXTURE_TEST_CASE(ThreeWindingsTransformerLoadingLimitsTest, test::ResourceFixture) {
@@ -241,6 +247,46 @@ BOOST_FIXTURE_TEST_CASE(EurostagLoadingLimitsTest, test::ResourceFixture) {
             iidm::Network::writeXml(stdcxx::format("%1%.xiidm", n.getId()), stream, n, options);
         };
         test::converter::RoundTrip::writeXmlTest(network, writer, test::converter::RoundTrip::getVersionedNetwork("eurostag-loading-limits.xml", version));
+    });
+}
+
+BOOST_FIXTURE_TEST_CASE(EurostagWithPermanentLimitNamesTest, test::ResourceFixture) {
+    Network network = powsybl::network::EurostagFactory::createTutorial1Network();
+    network.setCaseDate(stdcxx::DateTime::parse("2013-01-15T18:45:00.000+01:00"));
+
+    Line& line = network.getLine("NHV1_NHV2_2");
+    auto& operationalLimitsGroup1 = line.getOrCreateSelectedOperationalLimitsGroup1();
+    auto& operationalLimitsGroup2 = line.getOrCreateSelectedOperationalLimitsGroup2();
+
+    ActivePowerLimitsAdder activePowerLimitsAdder1 = operationalLimitsGroup1.newActivePowerLimits();
+    createLoadingLimits(activePowerLimitsAdder1, "name1");
+    ApparentPowerLimitsAdder apparentPowerLimitsAdder1 = operationalLimitsGroup1.newApparentPowerLimits();
+    createLoadingLimits(apparentPowerLimitsAdder1, "other name");
+    CurrentLimitsAdder currentLimitsAdder1 = operationalLimitsGroup1.newCurrentLimits();
+    createLoadingLimits(currentLimitsAdder1, "hello");
+    ActivePowerLimitsAdder activePowerLimitsAdder2 = operationalLimitsGroup2.newActivePowerLimits();
+    createLoadingLimits(activePowerLimitsAdder2, "strange,,name");
+    ApparentPowerLimitsAdder apparentPowerLimitsAdder2 = operationalLimitsGroup2.newApparentPowerLimits();
+    createLoadingLimits(apparentPowerLimitsAdder2, "");
+    CurrentLimitsAdder currentLimitsAdder2 = operationalLimitsGroup2.newCurrentLimits();
+    createLoadingLimits(currentLimitsAdder2, "perma");
+
+    test::converter::RoundTrip::testForAllVersionsSince(IidmXmlVersion::V1_17(), [&network](const iidm::converter::xml::IidmXmlVersion& version) {
+        ExportOptions options = ExportOptions().setVersion(version.toString("."));
+        const auto& writer = [&options](const iidm::Network& n, std::ostream& stream) {
+            iidm::Network::writeXml(stdcxx::format("%1%.xiidm", n.getId()), stream, n, options);
+        };
+        test::converter::RoundTrip::writeXmlTest(network, writer, test::converter::RoundTrip::getVersionedNetwork("eurostag-loading-limits-permanent-name.xml", version));
+
+        iidm::Network n = Network::readXml(test::converter::RoundTrip::getVersionedNetworkPath("eurostag-loading-limits-permanent-name.xml", version));
+
+        BOOST_CHECK_EQUAL("name1", n.getLine("NHV1_NHV2_2").getActivePowerLimits1().get().getPermanentLimitName());
+        BOOST_CHECK_EQUAL("other name", n.getLine("NHV1_NHV2_2").getApparentPowerLimits1().get().getPermanentLimitName());
+        BOOST_CHECK_EQUAL("hello", n.getLine("NHV1_NHV2_2").getCurrentLimits1().get().getPermanentLimitName());
+        BOOST_CHECK_EQUAL("strange,,name", n.getLine("NHV1_NHV2_2").getActivePowerLimits2().get().getPermanentLimitName());
+        BOOST_CHECK_EQUAL("", n.getLine("NHV1_NHV2_2").getApparentPowerLimits2().get().getPermanentLimitName());
+        BOOST_CHECK_EQUAL("perma", n.getLine("NHV1_NHV2_2").getCurrentLimits2().get().getPermanentLimitName());
+
     });
 }
 

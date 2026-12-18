@@ -18,11 +18,10 @@ namespace iidm {
 
 namespace LimitViolationUtils {
 
-static std::string const PERMANENT_LIMIT_NAME = "permanent";
-
 struct PermanentLimitCheckResult {
     bool m_isOverloaded;
     double m_permanentLimitValue;
+    std::string m_permanentLimitName;
     double m_limitReduction;
     std::string m_operationalLimitsGroupId;
 };

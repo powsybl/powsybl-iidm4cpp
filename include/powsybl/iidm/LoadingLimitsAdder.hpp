@@ -84,6 +84,8 @@ public:
 
     A& setPermanentLimit(double limit);
 
+    A& setPermanentLimitName(const std::string& limitName);
+
     A& setDetectionKind(const DetectionKind& detectionKind);
 
 protected:
@@ -91,6 +93,7 @@ protected:
 
 public:
     double getPermanentLimit() const;
+    const std::string& getPermanentLimitName() const;
 
     const DetectionKind& getDetectionKind() const;
 
@@ -123,6 +126,8 @@ private:
 
 private:
     double m_permanentLimit = stdcxx::nan();
+
+    std::string m_permanentLimitName = LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME;
 
     LoadingLimits::TemporaryLimits m_temporaryLimits;
 

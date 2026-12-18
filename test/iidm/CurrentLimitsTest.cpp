@@ -395,6 +395,9 @@ BOOST_AUTO_TEST_CASE(integrity) {
 
     BOOST_TEST(std::isnan(limits.getTemporaryLimitValue(10UL)));
 
+    BOOST_CHECK_EQUAL(LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, limits.getPermanentLimitName());
+    BOOST_TEST(stdcxx::areSame(limits, limits.setPermanentLimitName("customPermanentLimit")));
+    BOOST_CHECK_EQUAL("customPermanentLimit", limits.getPermanentLimitName());
     BOOST_TEST(stdcxx::areSame(limits, limits.setPermanentLimit(100.0)));
     BOOST_CHECK_CLOSE(100.0, limits.getPermanentLimit(), std::numeric_limits<double>::epsilon());
     POWSYBL_ASSERT_THROW(limits.setPermanentLimit(-1.0), ValidationException, "AC line 'VL1_VL3': permanent limit must be >= 0");
@@ -419,6 +422,7 @@ BOOST_AUTO_TEST_CASE(adder) {
     adder.setPermanentLimit(-10.0);
     POWSYBL_ASSERT_THROW(adder.add(), ValidationException, "AC line 'VL1_VL3': permanent limit must be >= 0");
     adder.setPermanentLimit(100.0);
+    adder.setPermanentLimitName("customPermanentLimitName");
 
     BOOST_CHECK_NO_THROW(adder.add());
     BOOST_TEST(line.getCurrentLimits2());
@@ -498,6 +502,8 @@ BOOST_AUTO_TEST_CASE(adder) {
 
     BOOST_CHECK_EQUAL(3, logger.size());
     BOOST_TEST(line.getCurrentLimits2());
+
+    BOOST_CHECK_EQUAL("customPermanentLimitName", line.getCurrentLimits2().get().getPermanentLimitName());
 
     logging::LoggerFactory::getInstance().removeLogger("powsybl::iidm");
 }
@@ -648,7 +654,7 @@ BOOST_AUTO_TEST_CASE(checkTemporaryLimitsTest) {
     ptrOverload = line.checkTemporaryLimits1(0.7, LimitType::CURRENT);
     BOOST_TEST(static_cast<bool>(ptrOverload));
     Overload& overload = *ptrOverload;
-    BOOST_CHECK_EQUAL(LimitViolationUtils::PERMANENT_LIMIT_NAME, overload.getPreviousLimitName());
+    BOOST_CHECK_EQUAL(LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, overload.getPreviousLimitName());
     BOOST_CHECK_CLOSE(4.0, overload.getPreviousLimit(), std::numeric_limits<double>::epsilon());
     const CurrentLimits::TemporaryLimit& tl = overload.getTemporaryLimit();
     auto limits = line.getCurrentLimits1().get();
@@ -811,9 +817,11 @@ BOOST_AUTO_TEST_CASE(adderGetLimitsValues) {
 
     BOOST_CHECK(std::isnan(adder.getLowestTemporaryLimitValue()));
     BOOST_CHECK(std::isnan(adder.getPermanentLimit()));
+    BOOST_CHECK_EQUAL(LoadingLimits::DEFAULT_PERMANENT_LIMIT_NAME, adder.getPermanentLimitName());
     BOOST_CHECK(!adder.hasTemporaryLimits());
 
     adder.setPermanentLimit(1000.)
+        .setPermanentLimitName("customPermanentLimit")
         .beginTemporaryLimit()
             .setName("TL1")
             .setAcceptableDuration(20 * 60)
@@ -836,6 +844,8 @@ BOOST_AUTO_TEST_CASE(adderGetLimitsValues) {
     BOOST_CHECK_EQUAL(std::numeric_limits<unsigned long>::max(), adder.getTemporaryLimitAcceptableDuration("Unknown"));
 
     BOOST_CHECK_CLOSE(1200.0, adder.getLowestTemporaryLimitValue(), 0.0);
+
+    BOOST_CHECK_EQUAL("customPermanentLimit", adder.getPermanentLimitName());
 }
 
 BOOST_AUTO_TEST_CASE(adderRemoveTemporaryLimit) {

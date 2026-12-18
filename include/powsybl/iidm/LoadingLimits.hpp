@@ -29,6 +29,8 @@ private:
     static const double TEMPORARY_LIMIT_EPSILON;
 
 public:
+    static const std::string DEFAULT_PERMANENT_LIMIT_NAME;
+
     class TemporaryLimit : public PropertiesHolder {
     public:
         TemporaryLimit(const std::string& name, double value, unsigned long acceptableDuration, bool hasOverloadingProtection);
@@ -62,13 +64,14 @@ public:
      * Build a LoadingLimits object with given permanent limit, temporary (and ficitious) limits and detection kind.
      * Limit validations must be performed before calling this constructor.
      */
-    LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits, const DetectionKind& detectionKind);
+    LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const std::string& permanentLimitName, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits, const DetectionKind& detectionKind);
 
     /**
      * Build a LoadingLimits object with HIGH DetectionKind, permanent limit value is mandatory.
      * limit validations must be performed before calling this constructor.
      */
     LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits);
+    LoadingLimits(OperationalLimitsGroup& owner, double permanentLimit, const std::string& permanentLimitName, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits);
 
     /**
      * Build a LoadingLimits object with LOW DetectionKind.
@@ -92,6 +95,11 @@ public:
      */
     double getPermanentLimit() const;
 
+    /**
+     * Get the name of the permanent limit
+     */
+    const std::string& getPermanentLimitName() const;
+
     const TemporaryLimit& getTemporaryLimit(unsigned long acceptableDuration) const;
 
     TemporaryLimit& getTemporaryLimit(unsigned long acceptableDuration);
@@ -107,6 +115,8 @@ public:
     double getTemporaryLimitValue(unsigned long acceptableDuration) const;
 
     LoadingLimits& setPermanentLimit(double permanentLimit);
+
+    LoadingLimits& setPermanentLimitName(const std::string& limitName);
 
     LoadingLimits& setTemporaryLimitValue(unsigned long acceptableDuration, double temporaryLimitValue);
 
@@ -125,6 +135,8 @@ protected:
 
 private:
     double m_permanentLimit;
+
+    std::string m_permanentLimitName = DEFAULT_PERMANENT_LIMIT_NAME;
 
     TemporaryLimits m_temporaryLimits;
 

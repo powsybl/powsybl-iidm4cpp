@@ -24,6 +24,7 @@ namespace LimitViolationUtils {
 PermanentLimitCheckResult checkPermanentLimitIfAny(const LoadingLimits& limits, double limitReduction, double i) {
     return {!std::isnan(limits.getPermanentLimit()) && !std::isnan(i) && std::isgreaterequal(i, limits.getPermanentLimit() * limitReduction),
             limits.getPermanentLimit(),
+            limits.getPermanentLimitName(),
             limitReduction,
             limits.getLimitsGroupId()};
 }
@@ -51,7 +52,7 @@ std::unique_ptr<Overload> getOverloadHigh(const LoadingLimits& limits, double li
     std::unique_ptr<Overload> res;
 
     if (!std::isnan(limits.getPermanentLimit()) && !std::isnan(i)) {
-        std::string previousLimitName = PERMANENT_LIMIT_NAME;
+        std::string previousLimitName = limits.getPermanentLimitName();
         const std::string& limitsGroupId = limits.getLimitsGroupId();
         double previousLimit = limits.getPermanentLimit();
         bool bcheckLastTemporaryLimit = false; 

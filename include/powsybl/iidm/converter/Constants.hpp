@@ -176,6 +176,7 @@ static const char* const P0 = "p0";
 static const char* const PAIRING_KEY = "pairingKey";
 static const char* const PCC_TERMINAL = "pccTerminal";
 static const char* const PERMANENT_LIMIT = "permanentLimit";
+static const char* const PERMANENT_LIMIT_NAME = "permanentLimitName";
 static const char* const PHASE_TAP_CHANGER = "phaseTapChanger";
 static const char* const PHASE_TAP_CHANGER1 = "phaseTapChanger1";
 static const char* const PHASE_TAP_CHANGER2 = "phaseTapChanger2";

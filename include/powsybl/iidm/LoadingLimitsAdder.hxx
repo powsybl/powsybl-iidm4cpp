@@ -150,6 +150,11 @@ double LoadingLimitsAdder<L, A>::getPermanentLimit() const {
 }
 
 template <typename L, typename A>
+const std::string& LoadingLimitsAdder<L, A>::getPermanentLimitName() const {
+    return m_permanentLimitName;
+}
+
+template <typename L, typename A>
 const DetectionKind& LoadingLimitsAdder<L, A>::getDetectionKind() const {
     return m_detectionKind;
 }
@@ -180,6 +185,12 @@ bool LoadingLimitsAdder<L, A>::nameExists(const std::string& name) const {
 template <typename L, typename A>
 A& LoadingLimitsAdder<L, A>::setPermanentLimit(double limit) {
     m_permanentLimit = limit;
+    return static_cast<A&>(*this);
+}
+
+template <typename L, typename A>
+A& LoadingLimitsAdder<L, A>::setPermanentLimitName(const std::string& limitName) {
+    m_permanentLimitName = limitName;
     return static_cast<A&>(*this);
 }
 

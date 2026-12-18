@@ -11,8 +11,14 @@ namespace powsybl {
 
 namespace iidm {
 
-ActivePowerLimits::ActivePowerLimits(OperationalLimitsGroup& owner, double permanentLimit, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits, const DetectionKind& detectionKind) :
-    LoadingLimits(owner, permanentLimit, temporaryLimits, fictitiousLimits, detectionKind) {
+ActivePowerLimits::ActivePowerLimits(OperationalLimitsGroup& owner, double permanentLimit, const std::string& permanentLimitName, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits) :
+    LoadingLimits(owner, permanentLimit, permanentLimitName, temporaryLimits, fictitiousLimits) {
+}
+ActivePowerLimits::ActivePowerLimits(OperationalLimitsGroup& owner, double permanentLimit, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits) :
+    LoadingLimits(owner, permanentLimit, temporaryLimits, fictitiousLimits) {
+}
+ActivePowerLimits::ActivePowerLimits(OperationalLimitsGroup& owner, const TemporaryLimits& temporaryLimits, const FictitiousLimits& fictitiousLimits) :
+    LoadingLimits(owner, temporaryLimits, fictitiousLimits) {
 }
 
 const LimitType& ActivePowerLimits::getLimitType() const {
