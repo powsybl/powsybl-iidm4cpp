@@ -27,7 +27,13 @@ const NodeBreakerViewSwitchXml& NodeBreakerViewSwitchXml::getInstance() {
 Switch& NodeBreakerViewSwitchXml::readRootElementAttributes(VoltageLevel::NodeBreakerView::SwitchAdder& adder, VoltageLevel& /*voltageLevel*/, NetworkXmlReaderContext& context) const {
     const auto& open = context.getReader().getAttributeValue<bool>(OPEN);
     const auto& kind = Enum::fromString<SwitchKind>(context.getReader().getAttributeValue(KIND));
-    const auto& retained = context.getReader().getAttributeValue<bool>(RETAINED);
+    bool retained = false;
+    IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_16(), context.getVersion(), [&context, &retained](){
+        retained = context.getReader().getAttributeValue<bool>(RETAINED);
+    });
+    IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_17(), context.getVersion(), [&context, &retained](){
+        retained = context.getReader().getOptionalAttributeValue(RETAINED, false);
+    });
     IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_1(), context.getVersion(), [&context, &adder]() {
         bool fictitious = context.getReader().getOptionalAttributeValue(FICTITIOUS, false);
         adder.setFictitious(fictitious);

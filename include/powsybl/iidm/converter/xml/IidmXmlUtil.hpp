@@ -206,6 +206,44 @@ public:
     static void runInBetweenVersions(const IidmXmlVersion& minVersion, const IidmXmlVersion& maxVersion, const IidmXmlVersion& contextVersion, const std::function<void()>& runnable);
 
     /**
+     * Writes a double attrbiute value that was formerly mandatory and is optional since a given version
+     * Before the given version, this attribute is written as it is mandatory
+     * From the given version, this attribute is written only if value is different from default value
+     * 
+     * @param context the current XML Writer {@link NetworkXmlWriterContext context}
+     * @param attributeName XML Attribute name to write
+     * @param value value of the given attribute
+     * @param optionalSinceVersion IidmXmlVersion since this attribute is optional with default value
+     * @param defaultValue the default value to compare with the value to write. If higher than optionalSinceVersion, value is written only if different than this. (default is 0.0)
+     */
+    static void writeFormerlyMandatoryDoubleAttribute(NetworkXmlWriterContext& context, const std::string& attributeName, double value, const IidmXmlVersion& optionalSinceVersion, double defaultValue = 0.0);
+
+    /**
+     * Writes a double attribute value from a given minimum version, as mandatory between minVersion and optionalSinceVersion, and from optionalSinceVersion considered optional if different from the default value
+     *
+     * @param context the current XML Writer {@link NetworkXmlWriterContext context}
+     * @param attributeName XML Attribute name to write
+     * @param value value of the given attribute
+     * @param minVersion IidmXmlVersion minimum version from which this attribute is written
+     * @param optionalSinceVersion IidmXmlVersion since this attribute is optional with default value
+     * @param defaultValue the default value to compare with the value to write. If higher than optionalSinceVersion, value is written only if different than this. (default is 0.0)
+     */
+    static void writeFormerlyMandatoryDoubleAttribute(NetworkXmlWriterContext& context, const std::string& attributeName, double value, const IidmXmlVersion& minVersion, const IidmXmlVersion& optionalSinceVersion, double defaultValue = 0.0);
+
+    /**
+     * Read a double attribute value that was formerly mandatory and is now optional since the given IidmXmlVersion.
+     * Before this version, it is read as a mandatory attribute
+     * From that version, it is read as optional with a default value (0.0 by default)
+     * 
+     * @param context the current XML Reader {@link NetworkXmlReaderContext context}
+     * @param attributeName XML Attribute to read
+     * @param optionalSinceVersion IidmXmlVersion since this attribute is optional with default value
+     * @param defaultValue the default value be used if attribute is missing and version is higher than optionalSinceVersion.
+     */
+    static double readFormerlyMandatoryDoubleAttribute(const NetworkXmlReaderContext& context, const std::string& attributeName, const IidmXmlVersion& optionalSinceVersion, double defaultValue = 0.0);
+
+
+    /**
      * Write a <b>mandatory</b> boolean attribute from a given minimum IIDM-XML version
      *
      * If the context's IIDM-XML version is strictly older than the given minimum IIDM-XML version, the attribute's value <b>should be default</b>

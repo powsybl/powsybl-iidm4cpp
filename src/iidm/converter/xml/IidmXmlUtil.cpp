@@ -16,6 +16,7 @@
 #include <powsybl/logging/LoggerFactory.hpp>
 #include <powsybl/stdcxx/format.hpp>
 #include <powsybl/stdcxx/math.hpp>
+#include <powsybl/xml/XmlStreamReader.hpp>
 #include <powsybl/xml/XmlStreamWriter.hpp>
 
 namespace powsybl {
@@ -137,6 +138,28 @@ void IidmXmlUtil::runUntilMaximumVersion(const IidmXmlVersion& maxVersion, const
 void IidmXmlUtil::runInBetweenVersions(const IidmXmlVersion& minVersion, const IidmXmlVersion& maxVersion, const IidmXmlVersion& contextVersion, const std::function<void()>& runnable) {
     if (minVersion <= contextVersion && contextVersion <= maxVersion) {
         runnable();
+    }
+}
+
+void IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(NetworkXmlWriterContext& context, const std::string& attributeName, double value, const IidmXmlVersion& optionalSinceVersion, double defaultValue) {
+    if (context.getVersion() < optionalSinceVersion) {
+        context.getWriter().writeAttribute(attributeName, value);
+    } else {
+        context.getWriter().writeOptionalAttribute(attributeName, value, defaultValue);
+    }
+}
+
+void IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(NetworkXmlWriterContext& context, const std::string& attributeName, double value, const IidmXmlVersion& minVersion, const IidmXmlVersion& optionalSinceVersion, double defaultValue) {
+    if(context.getVersion() >= minVersion) {
+        writeFormerlyMandatoryDoubleAttribute(context, attributeName, value, optionalSinceVersion, defaultValue);
+    }
+}
+
+double IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(const NetworkXmlReaderContext& context, const std::string& attributeName, const IidmXmlVersion& optionalSinceVersion, double defaultValue) {
+    if (context.getVersion() < optionalSinceVersion) {
+        return context.getReader().getAttributeValue<double>(attributeName);
+    } else {
+        return context.getReader().getOptionalAttributeValue(attributeName, defaultValue);
     }
 }
 

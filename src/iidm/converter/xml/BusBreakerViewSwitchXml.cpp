@@ -31,6 +31,8 @@ const BusBreakerViewSwitchXml& BusBreakerViewSwitchXml::getInstance() {
 
 Switch& BusBreakerViewSwitchXml::readRootElementAttributes(VoltageLevel::BusBreakerView::SwitchAdder& adder, VoltageLevel& /*voltageLevel*/, NetworkXmlReaderContext& context) const {
     const auto& open = context.getReader().getAttributeValue<bool>(OPEN);
+    //could force reading KIND and RETAINED attributes, which must be present in the Switch attributes, even though they are not applied to this BusBreakerView::SwitchAdder
+    //Since V1_17 RETAINED attribute is optional (not present if false)
     IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_1(), context.getVersion(), [&context, &adder]() {
         bool fictitious = context.getReader().getOptionalAttributeValue(FICTITIOUS, false);
         adder.setFictitious(fictitious);

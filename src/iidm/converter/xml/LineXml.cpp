@@ -35,10 +35,10 @@ const char* LineXml::getRootElementName() const {
 Line& LineXml::readRootElementAttributes(LineAdder& adder, Network& /*network*/, NetworkXmlReaderContext& context) const {
     const auto& r = context.getReader().getAttributeValue<double>(R);
     const auto& x = context.getReader().getAttributeValue<double>(X);
-    const auto& g1 = context.getReader().getAttributeValue<double>(G1);
-    const auto& b1 = context.getReader().getAttributeValue<double>(B1);
-    const auto& g2 = context.getReader().getAttributeValue<double>(G2);
-    const auto& b2 = context.getReader().getAttributeValue<double>(B2);
+    const auto& g1 = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, G1, IidmXmlVersion::V1_17());
+    const auto& b1 = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, B1, IidmXmlVersion::V1_17());
+    const auto& g2 = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, G2, IidmXmlVersion::V1_17());
+    const auto& b2 = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, B2, IidmXmlVersion::V1_17());
     adder.setR(r)
         .setX(x)
         .setG1(g1)
@@ -111,10 +111,10 @@ void LineXml::readSubElements(Line& line, NetworkXmlReaderContext& context) cons
 void LineXml::writeRootElementAttributes(const Line& line, const Network& /*network*/, NetworkXmlWriterContext& context) const {
     context.getWriter().writeAttribute(R, line.getR());
     context.getWriter().writeAttribute(X, line.getX());
-    context.getWriter().writeAttribute(G1, line.getG1());
-    context.getWriter().writeAttribute(B1, line.getB1());
-    context.getWriter().writeAttribute(G2, line.getG2());
-    context.getWriter().writeAttribute(B2, line.getB2());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G1, line.getG1(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B1, line.getB1(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G2, line.getG2(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B2, line.getB2(), IidmXmlVersion::V1_17());
     writeNodeOrBus(line.getTerminal1(), context, 1);
     writeNodeOrBus(line.getTerminal2(), context, 2);
     if (context.getOptions().isWithBranchSV()) {

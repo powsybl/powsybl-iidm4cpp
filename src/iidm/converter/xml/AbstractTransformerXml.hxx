@@ -162,10 +162,10 @@ void AbstractTransformerXml<Added, Adder>::readRatioTapChanger(const std::string
 template <typename Added, typename Adder>
 template <typename TCStepAdder, typename TCAdder>
 void AbstractTransformerXml<Added, Adder>::readStepCommonAttributes(const NetworkXmlReaderContext& context, TapChangerStepAdder<TCStepAdder, TCAdder>& tapChangerStepAdder) {
-    const auto& r = context.getReader().getAttributeValue<double>(R);
-    const auto& x = context.getReader().getAttributeValue<double>(X);
-    const auto& g = context.getReader().getAttributeValue<double>(G);
-    const auto& b = context.getReader().getAttributeValue<double>(B);
+    const auto& r = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, R, IidmXmlVersion::V1_17());
+    const auto& x = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, X, IidmXmlVersion::V1_17());
+    const auto& g = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, G, IidmXmlVersion::V1_17());
+    const auto& b = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, B, IidmXmlVersion::V1_17());
     const auto& rho = context.getReader().getAttributeValue<double>(RHO);
     tapChangerStepAdder.setR(r).setX(x).setG(g).setB(b).setRho(rho);
 }
@@ -215,7 +215,13 @@ template <typename Added, typename Adder>
 template <typename TC, typename TCAdder, typename TCStepAdder, typename TCHolder>
 bool AbstractTransformerXml<Added, Adder>::readTapChangerAttributes(NetworkXmlReaderContext& context, std::shared_ptr<TapChangerAdder<TC, TCAdder, TCStepAdder, TCHolder>>& tapChangerAdder) {
     const auto& regulating = context.getReader().getOptionalAttributeValue<bool>(REGULATING);
-    const auto& lowTapPosition = context.getReader().getAttributeValue<long>(LOW_TAP_POSITION);
+    auto lowTapPosition = 0; 
+    IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_16(), context.getVersion(),[&context, &lowTapPosition](){
+        lowTapPosition = context.getReader().getAttributeValue<long>(LOW_TAP_POSITION);
+    });
+    IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_17(), context.getVersion(),[&context, &lowTapPosition](){
+        lowTapPosition = context.getReader().getOptionalAttributeValue(LOW_TAP_POSITION, 0);
+    });
     const auto& tapPosition = context.getReader().getOptionalAttributeValue<long>(TAP_POSITION);
     IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_14(), context.getVersion(), [&context, &tapChangerAdder]() {
         auto solvedTapPosition = context.getReader().getOptionalAttributeValue<long>(SOLVED_TAP_POSITION);
@@ -317,7 +323,12 @@ void AbstractTransformerXml<Added, Adder>::writeRatioTapChanger(const std::strin
 template <typename Added, typename Adder>
 template <typename H, typename C, typename S, typename R>
 void AbstractTransformerXml<Added, Adder>::writeTapChanger(const TapChanger<H, C, S, R>& tc, NetworkXmlWriterContext& context) {
-    context.getWriter().writeAttribute(LOW_TAP_POSITION, tc.getLowTapPosition());
+    IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_16(), context.getVersion(),[&context, &tc](){
+        context.getWriter().writeAttribute(LOW_TAP_POSITION, tc.getLowTapPosition());
+    });
+    IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_17(), context.getVersion(),[&context, &tc](){
+        context.getWriter().writeOptionalAttribute(LOW_TAP_POSITION, tc.getLowTapPosition(), 0);
+    });
     stdcxx::optional<long> solvedTapPosition = tc.getSolvedTapPosition();
     IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_13(), context.getVersion(), [&context, &tc, &solvedTapPosition]() {
         long tapPosition = solvedTapPosition.has_value() ? solvedTapPosition.get() : tc.getTapPosition();
@@ -336,10 +347,10 @@ template <typename Added, typename Adder>
 template <typename S>
 void AbstractTransformerXml<Added, Adder>::writeTapChangerStepCommonAttributes(const TapChangerStep<S>& tcs, NetworkXmlWriterContext& context) {
     auto& writer = context.getWriter();
-    writer.writeOptionalAttribute(R, tcs.getR());
-    writer.writeOptionalAttribute(X, tcs.getX());
-    writer.writeOptionalAttribute(G, tcs.getG());
-    writer.writeOptionalAttribute(B, tcs.getB());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, R, tcs.getR(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, X, tcs.getX(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G, tcs.getG(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B, tcs.getB(), IidmXmlVersion::V1_17());
     writer.writeOptionalAttribute(RHO, tcs.getRho());
 }
 

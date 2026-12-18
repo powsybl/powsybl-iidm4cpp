@@ -31,8 +31,8 @@ BoundaryLine& AbstractBoundaryLineXml::readRootElementAttributes(BoundaryLineAdd
     double q0 = context.getReader().getOptionalAttributeValue(Q0, stdcxx::nan());
     const auto& r = context.getReader().getAttributeValue<double>(R);
     const auto& x = context.getReader().getAttributeValue<double>(X);
-    const auto& g = context.getReader().getAttributeValue<double>(G);
-    const auto& b = context.getReader().getAttributeValue<double>(B);
+    const auto& g = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, G, IidmXmlVersion::V1_17());
+    const auto& b = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, B, IidmXmlVersion::V1_17());
     IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_3(), context.getVersion(), [&context, &adder]() {
         const auto& voltageRegulationOnStr = context.getReader().getOptionalAttributeValue<bool>(GENERATION_VOLTAGE_REGULATION_ON);
         if (voltageRegulationOnStr.has_value()) {
@@ -136,8 +136,8 @@ void AbstractBoundaryLineXml::writeRootElementAttributes(const BoundaryLine& bl,
     context.getWriter().writeAttribute(Q0, q0);
     context.getWriter().writeAttribute(R, bl.getR());
     context.getWriter().writeAttribute(X, bl.getX());
-    context.getWriter().writeAttribute(G, bl.getG());
-    context.getWriter().writeAttribute(B, bl.getB());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G, bl.getG(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B, bl.getB(), IidmXmlVersion::V1_17());
     if (generation) {
         IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_3(), context.getVersion(), [&context, &generation]() {
             context.getWriter().writeAttribute(GENERATION_MIN_P, generation.get().getMinP());

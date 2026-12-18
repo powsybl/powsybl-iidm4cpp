@@ -41,8 +41,8 @@ const char* ThreeWindingsTransformerXml::getRootElementName() const {
 ThreeWindingsTransformer& ThreeWindingsTransformerXml::readRootElementAttributes(ThreeWindingsTransformerAdder& adder, Substation& /*substation*/, NetworkXmlReaderContext& context) const {
     const auto& r1 = context.getReader().getAttributeValue<double>(R1);
     const auto& x1 = context.getReader().getAttributeValue<double>(X1);
-    const auto& g1 = context.getReader().getAttributeValue<double>(G1);
-    const auto& b1 = context.getReader().getAttributeValue<double>(B1);
+    const auto& g1 = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, G1, IidmXmlVersion::V1_17());
+    const auto& b1 = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, B1, IidmXmlVersion::V1_17());
     const auto& ratedU1 = context.getReader().getAttributeValue<double>(RATED_U1);
     const auto& r2 = context.getReader().getAttributeValue<double>(R2);
     const auto& x2 = context.getReader().getAttributeValue<double>(X2);
@@ -64,10 +64,11 @@ ThreeWindingsTransformer& ThreeWindingsTransformerXml::readRootElementAttributes
         .setR(r3)
         .setX(x3)
         .setRatedU(ratedU3);
-    IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_1(), context.getVersion(), [&adder, &legAdder2, &legAdder3, &context]() {
+    IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_1(), context.getVersion(), [&adder, &context]() {
         const auto& ratedU0 = context.getReader().getAttributeValue<double>(RATED_U0);
         adder.setRatedU0(ratedU0);
-
+    });
+    IidmXmlUtil::runInBetweenVersions(IidmXmlVersion::V1_1(), IidmXmlVersion::V1_16(), context.getVersion(), [&legAdder2, &legAdder3, &context]() {
         const auto& g2 = context.getReader().getAttributeValue<double>(G2);
         const auto& b2 = context.getReader().getAttributeValue<double>(B2);
         legAdder2.setG(g2).setB(b2);
@@ -76,6 +77,16 @@ ThreeWindingsTransformer& ThreeWindingsTransformerXml::readRootElementAttributes
         const auto& b3 = context.getReader().getAttributeValue<double>(B3);
         legAdder3.setG(g3).setB(b3);
     });
+    IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_17(), context.getVersion(), [&legAdder2, &legAdder3, &context]() {
+        const auto& g2 = context.getReader().getOptionalAttributeValue(G2, 0.0);
+        const auto& b2 = context.getReader().getOptionalAttributeValue(B2, 0.0);
+        legAdder2.setG(g2).setB(b2);
+
+        const auto& g3 = context.getReader().getOptionalAttributeValue(G3, 0.0);
+        const auto& b3 = context.getReader().getOptionalAttributeValue(B3, 0.0);
+        legAdder3.setG(g3).setB(b3);
+    });
+
     IidmXmlUtil::runFromMinimumVersion(IidmXmlVersion::V1_2(), context.getVersion(), [&legAdder1, &legAdder2, &legAdder3, &context]() {
         readRatedS(RATED_S1, context, [&legAdder1](double ratedS) {
             legAdder1.setRatedS(ratedS);
@@ -214,24 +225,36 @@ void ThreeWindingsTransformerXml::writeRatioTapChanger(const stdcxx::CReference<
 void ThreeWindingsTransformerXml::writeRootElementAttributes(const ThreeWindingsTransformer& twt, const Substation& /*substation*/, NetworkXmlWriterContext& context) const {
     context.getWriter().writeAttribute(R1, twt.getLeg1().getR());
     context.getWriter().writeAttribute(X1, twt.getLeg1().getX());
-    context.getWriter().writeAttribute(G1, twt.getLeg1().getG());
-    context.getWriter().writeAttribute(B1, twt.getLeg1().getB());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G1, twt.getLeg1().getG(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B1, twt.getLeg1().getB(), IidmXmlVersion::V1_17());
     context.getWriter().writeAttribute(RATED_U1, twt.getLeg1().getRatedU());
     writeRatedS(RATED_S1, twt.getLeg1().getRatedS(), context);
     context.getWriter().writeAttribute(R2, twt.getLeg2().getR());
     context.getWriter().writeAttribute(X2, twt.getLeg2().getX());
-    IidmXmlUtil::writeDoubleAttributeFromMinimumVersion(THREE_WINDINGS_TRANSFORMER, G2, twt.getLeg2().getG(), 0,
-        ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
-    IidmXmlUtil::writeDoubleAttributeFromMinimumVersion(THREE_WINDINGS_TRANSFORMER, B2, twt.getLeg2().getB(), 0,
-        ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
+
+    double g2 = twt.getLeg2().getG();
+    double b2 = twt.getLeg2().getB();
+    IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_0(), context.getVersion(), [&context, &g2, &b2](){
+        IidmXmlUtil::assertMinimumVersionIfNotDefault(!stdcxx::isEqual(g2, 0.0), THREE_WINDINGS_TRANSFORMER, G2, ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
+        IidmXmlUtil::assertMinimumVersionIfNotDefault(!stdcxx::isEqual(b2, 0.0), THREE_WINDINGS_TRANSFORMER, B2, ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
+    });
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G2, g2, IidmXmlVersion::V1_1(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B2, b2, IidmXmlVersion::V1_1(), IidmXmlVersion::V1_17());
+
     context.getWriter().writeAttribute(RATED_U2, twt.getLeg2().getRatedU());
     writeRatedS(RATED_S2, twt.getLeg2().getRatedS(), context);
     context.getWriter().writeAttribute(R3, twt.getLeg3().getR());
     context.getWriter().writeAttribute(X3, twt.getLeg3().getX());
-    IidmXmlUtil::writeDoubleAttributeFromMinimumVersion(THREE_WINDINGS_TRANSFORMER, G3, twt.getLeg3().getG(), 0,
-        ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
-    IidmXmlUtil::writeDoubleAttributeFromMinimumVersion(THREE_WINDINGS_TRANSFORMER, B3, twt.getLeg3().getB(), 0,
-        ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
+
+    double g3 = twt.getLeg3().getG();
+    double b3 = twt.getLeg3().getB();
+    IidmXmlUtil::runUntilMaximumVersion(IidmXmlVersion::V1_0(), context.getVersion(), [&context, &g3, &b3](){
+        IidmXmlUtil::assertMinimumVersionIfNotDefault(!stdcxx::isEqual(g3, 0.0), THREE_WINDINGS_TRANSFORMER, G3, ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
+        IidmXmlUtil::assertMinimumVersionIfNotDefault(!stdcxx::isEqual(b3, 0.0), THREE_WINDINGS_TRANSFORMER, B3, ErrorMessage::NOT_DEFAULT_NOT_SUPPORTED, IidmXmlVersion::V1_1(), context);
+    });
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G3, g3, IidmXmlVersion::V1_1(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B3, b3, IidmXmlVersion::V1_1(), IidmXmlVersion::V1_17());
+
     context.getWriter().writeAttribute(RATED_U3, twt.getLeg3().getRatedU());
     writeRatedS(RATED_S3, twt.getLeg3().getRatedS(), context);
     IidmXmlUtil::writeDoubleAttributeFromMinimumVersion(THREE_WINDINGS_TRANSFORMER, RATED_U0, twt.getRatedU0(), twt.getLeg1().getRatedU(),

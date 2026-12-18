@@ -35,8 +35,8 @@ const char* TwoWindingsTransformerXml::getRootElementName() const {
 TwoWindingsTransformer& TwoWindingsTransformerXml::readRootElementAttributes(TwoWindingsTransformerAdder& adder, Substation& /*substation*/, NetworkXmlReaderContext& context) const {
     const auto& r = context.getReader().getAttributeValue<double>(R);
     const auto& x = context.getReader().getAttributeValue<double>(X);
-    const auto& g = context.getReader().getAttributeValue<double>(G);
-    const auto& b = context.getReader().getAttributeValue<double>(B);
+    const auto& g = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, G, IidmXmlVersion::V1_17());
+    const auto& b = IidmXmlUtil::readFormerlyMandatoryDoubleAttribute(context, B, IidmXmlVersion::V1_17());
     const auto& ratedU1 = context.getReader().getAttributeValue<double>(RATED_U1);
     const auto& ratedU2 = context.getReader().getAttributeValue<double>(RATED_U2);
     adder.setR(r)
@@ -118,8 +118,8 @@ void TwoWindingsTransformerXml::readSubElements(TwoWindingsTransformer& twt, Net
 void TwoWindingsTransformerXml::writeRootElementAttributes(const TwoWindingsTransformer& twt, const Substation& /*substation*/, NetworkXmlWriterContext& context) const {
     context.getWriter().writeAttribute(R, twt.getR());
     context.getWriter().writeAttribute(X, twt.getX());
-    context.getWriter().writeAttribute(G, twt.getG());
-    context.getWriter().writeAttribute(B, twt.getB());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, G, twt.getG(), IidmXmlVersion::V1_17());
+    IidmXmlUtil::writeFormerlyMandatoryDoubleAttribute(context, B, twt.getB(), IidmXmlVersion::V1_17());
     context.getWriter().writeAttribute(RATED_U1, twt.getRatedU1());
     context.getWriter().writeAttribute(RATED_U2, twt.getRatedU2());
     writeRatedS(RATED_S, twt.getRatedS(), context);
